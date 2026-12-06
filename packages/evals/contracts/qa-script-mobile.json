@@ -1,0 +1,42 @@
+{
+  "skill": "qa-script-mobile",
+  "rules": [
+    {
+      "id": "links-safety",
+      "pattern": "shared/safety\\.md",
+      "why": "hard rules apply to every skill"
+    },
+    {
+      "id": "description-use-when",
+      "in": "description",
+      "pattern": "\\bUse when\\b",
+      "why": "trigger guidance"
+    },
+    {
+      "id": "description-not-for",
+      "in": "description",
+      "pattern": "\\bNot for\\b",
+      "why": "counter-trigger guidance"
+    },
+    {
+      "id": "case-required",
+      "pattern": "Only automate scenarios that are in test management"
+    },
+    {
+      "id": "write-scope",
+      "pattern": "Write only inside `automation\\.mobile\\.write_scope`"
+    },
+    {
+      "id": "ask-each-commit",
+      "pattern": "Ask before every commit, every push and every PR"
+    },
+    {
+      "id": "no-prod",
+      "pattern": "Never run against production"
+    },
+    {
+      "id": "run-twice",
+      "pattern": "twice in a row"
+    }
+  ]
+}

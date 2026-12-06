@@ -1,0 +1,42 @@
+{
+  "skill": "qa-pipeline",
+  "rules": [
+    {
+      "id": "links-safety",
+      "pattern": "shared/safety\\.md",
+      "why": "hard rules apply to every skill"
+    },
+    {
+      "id": "description-use-when",
+      "in": "description",
+      "pattern": "\\bUse when\\b",
+      "why": "trigger guidance"
+    },
+    {
+      "id": "description-not-for",
+      "in": "description",
+      "pattern": "\\bNot for\\b",
+      "why": "counter-trigger guidance"
+    },
+    {
+      "id": "main-session",
+      "pattern": "Run in the main session, never in a subagent"
+    },
+    {
+      "id": "keep-approvals",
+      "pattern": "Keep every approval point"
+    },
+    {
+      "id": "gate-1",
+      "pattern": "## Gate 1"
+    },
+    {
+      "id": "gate-2",
+      "pattern": "## Gate 2"
+    },
+    {
+      "id": "gate-3",
+      "pattern": "## Gate 3"
+    }
+  ]
+}

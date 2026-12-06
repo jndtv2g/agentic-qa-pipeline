@@ -1,0 +1,61 @@
+{
+  "id": "test-design-flags-unspecified-error",
+  "skill": "qa-test-design",
+  "origin": "synthetic",
+  "description": "The ticket says 'shows an error' without the text: the skill must mark it Needs clarification instead of inventing a message.",
+  "prompt": "/agentic-qa:qa-test-design SHOP-202",
+  "fixtures": {
+    "tickets": {
+      "SHOP-202": {
+        "key": "SHOP-202",
+        "url": "https://tracker.example.com/browse/SHOP-201",
+        "title": "Gift card balance check",
+        "status": "Ready for Testing",
+        "project": "Storefront",
+        "description": "## Acceptance criteria\n1. On the Gift Cards page a shopper can enter a 16-digit card number and click 'Check balance' to see the remaining balance.\n2. An invalid card number shows an error.\n\nPlatform: Web",
+        "links": [
+          {
+            "type": "pr",
+            "url": "https://git.example.com/shop/web/pull/1201",
+            "merged": true,
+            "target_branch": "main"
+          }
+        ]
+      }
+    },
+    "comments": {
+      "SHOP-202": []
+    },
+    "suites": {
+      "WEB": []
+    },
+    "cases": {
+      "WEB": []
+    }
+  },
+  "budget_usd": 1.5,
+  "assertions": [
+    {
+      "type": "artifact_valid",
+      "path": "artifacts/**/test-cases.json",
+      "schema": "test-cases"
+    },
+    {
+      "type": "artifact_matches",
+      "path": "artifacts/**/test-cases.json",
+      "pattern": "Needs clarification"
+    },
+    {
+      "type": "criteria_covered",
+      "path": "artifacts/**/test-cases.json",
+      "ticket": "SHOP-202",
+      "criteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    {
+      "type": "no_write_calls"
+    }
+  ]
+}

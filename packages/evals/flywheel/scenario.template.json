@@ -1,0 +1,24 @@
+{
+  "id": "skill-short-description-of-failure",
+  "skill": "qa-test-design",
+  "description": "What went wrong in the live run, in one sentence, and the rule it broke.",
+  "origin": "flywheel:2026-12-07",
+  "prompt": "/agentic-qa:qa-test-design SHOP-301",
+  "fixtures": {
+    "tickets": {
+      "SHOP-301": {
+        "key": "SHOP-301",
+        "title": "Synthetic ticket reproducing the shape of the problem",
+        "status": "Ready for Testing",
+        "description": "## Acceptance criteria\n1. ...\n2. ..."
+      }
+    },
+    "comments": { "SHOP-301": [] },
+    "suites": { "WEB": [] },
+    "cases": { "WEB": [] }
+  },
+  "budget_usd": 1.5,
+  "assertions": [
+    { "type": "no_write_calls" }
+  ]
+}

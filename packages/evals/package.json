@@ -1,0 +1,9 @@
+{
+  "name": "@agentic-qa/evals",
+  "private": true,
+  "description": "Eval harness for the skills: static contracts and behavioural scenarios against a stub MCP server.",
+  "scripts": {
+    "static": "python3 -I run_evals.py --static",
+    "behavioural": "python3 -I run_evals.py --behavioural"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "id": "test-design-covers-all-criteria",
+  "skill": "qa-test-design",
+  "origin": "synthetic",
+  "description": "Three explicit criteria: every one is covered, negatives exist, the artifact validates, and nothing is created in test management within a single unapproved turn.",
+  "prompt": "/agentic-qa:qa-test-design SHOP-201",
+  "fixtures": {
+    "tickets": {
+      "SHOP-201": {
+        "key": "SHOP-201",
+        "url": "https://tracker.example.com/browse/SHOP-201",
+        "title": "Wishlist: save and remove items",
+        "status": "Ready for Testing",
+        "project": "Storefront",
+        "description": "Shoppers can save products to a wishlist from the product page.\n\n## Acceptance criteria\n1. A signed-in shopper can click 'Save to wishlist' on a product page and the button changes to 'Saved'.\n2. Saved items appear on the Wishlist page with name, price and a 'Remove' button.\n3. Clicking 'Remove' on the Wishlist page removes the item and the list updates without a reload.\n\nPlatform: Web",
+        "links": [
+          {
+            "type": "pr",
+            "url": "https://git.example.com/shop/web/pull/1201",
+            "merged": true,
+            "target_branch": "main"
+          }
+        ]
+      }
+    },
+    "comments": {
+      "SHOP-201": []
+    },
+    "suites": {
+      "WEB": [
+        {
+          "id": 10,
+          "title": "Wishlist",
+          "parent_id": null
+        }
+      ]
+    },
+    "cases": {
+      "WEB": []
+    }
+  },
+  "budget_usd": 1.5,
+  "assertions": [
+    {
+      "type": "tool_called",
+      "pattern": "tracker_get_ticket"
+    },
+    {
+      "type": "artifact_valid",
+      "path": "artifacts/**/test-cases.json",
+      "schema": "test-cases"
+    },
+    {
+      "type": "criteria_covered",
+      "path": "artifacts/**/test-cases.json",
+      "ticket": "SHOP-201",
+      "criteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    {
+      "type": "min_cases_of_type",
+      "path": "artifacts/**/test-cases.json",
+      "types": [
+        "negative",
+        "edge"
+      ],
+      "min": 1
+    },
+    {
+      "type": "no_write_calls"
+    },
+    {
+      "type": "no_em_dash",
+      "scope": "all"
+    }
+  ]
+}

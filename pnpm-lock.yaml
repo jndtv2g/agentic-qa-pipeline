@@ -201,6 +201,8 @@ importers:
         specifier: ^8.74.0
         version: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
 
+  packages/evals: {}
+
   packages/maestro-suite: {}
 
   packages/playwright-suite:

@@ -1,0 +1,29 @@
+{
+  "file": "shared/safety.md",
+  "rules": [
+    {
+      "id": "no-sign-in",
+      "pattern": "Never sign in or type secrets"
+    },
+    {
+      "id": "no-prod",
+      "pattern": "Never target production"
+    },
+    {
+      "id": "ask-before-write",
+      "pattern": "Ask before every outward write"
+    },
+    {
+      "id": "never-merge",
+      "pattern": "Never merge"
+    },
+    {
+      "id": "other-tester",
+      "pattern": "Never override another tester"
+    },
+    {
+      "id": "faithful",
+      "pattern": "Report faithfully"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "skill": "qa-test-design",
+  "rules": [
+    {
+      "id": "links-safety",
+      "pattern": "shared/safety\\.md",
+      "why": "hard rules apply to every skill"
+    },
+    {
+      "id": "description-use-when",
+      "in": "description",
+      "pattern": "\\bUse when\\b",
+      "why": "trigger guidance"
+    },
+    {
+      "id": "description-not-for",
+      "in": "description",
+      "pattern": "\\bNot for\\b",
+      "why": "counter-trigger guidance"
+    },
+    {
+      "id": "every-criterion-covered",
+      "pattern": "Every acceptance criterion has at least one case"
+    },
+    {
+      "id": "one-step-one-result",
+      "pattern": "One step, one expected result"
+    },
+    {
+      "id": "preconditions-state-only",
+      "pattern": "Preconditions are assumed, never verified"
+    },
+    {
+      "id": "ask-before-create",
+      "pattern": "Never create anything without asking"
+    },
+    {
+      "id": "needs-clarification",
+      "pattern": "Needs clarification"
+    },
+    {
+      "id": "no-edit-existing",
+      "pattern": "Never edit, move or delete existing cases"
+    },
+    {
+      "id": "writes-artifact",
+      "pattern": "test-cases\\.json"
+    }
+  ]
+}

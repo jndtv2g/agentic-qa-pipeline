@@ -1,0 +1,50 @@
+{
+  "skill": "qa-functional-run",
+  "rules": [
+    {
+      "id": "links-safety",
+      "pattern": "shared/safety\\.md",
+      "why": "hard rules apply to every skill"
+    },
+    {
+      "id": "description-use-when",
+      "in": "description",
+      "pattern": "\\bUse when\\b",
+      "why": "trigger guidance"
+    },
+    {
+      "id": "description-not-for",
+      "in": "description",
+      "pattern": "\\bNot for\\b",
+      "why": "counter-trigger guidance"
+    },
+    {
+      "id": "ask-before-outward",
+      "pattern": "ask before: creating the run, filing bugs"
+    },
+    {
+      "id": "never-edit-cases",
+      "pattern": "Never edit or delete test cases or suites"
+    },
+    {
+      "id": "flags-are-users",
+      "pattern": "Feature flags are the user's to change"
+    },
+    {
+      "id": "record-as-known",
+      "pattern": "Record each result as soon as it is known"
+    },
+    {
+      "id": "other-tester",
+      "pattern": "Another tester's work first"
+    },
+    {
+      "id": "no-cases-stop",
+      "pattern": "No\\s+cases yet: stop"
+    },
+    {
+      "id": "writes-artifact",
+      "pattern": "run-results\\.json"
+    }
+  ]
+}

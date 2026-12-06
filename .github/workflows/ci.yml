@@ -1,0 +1,83 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      behavioural:
+        description: "Also run the behavioural evals (needs the ANTHROPIC_API_KEY secret; costs API credits)"
+        type: boolean
+        default: false
+      scenario:
+        description: "Only this scenario id (optional)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # scrub-check --history scans every commit
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install workspace
+        run: npx -y pnpm@12.26.0 install --frozen-lockfile
+      - name: Typecheck
+        run: npx -y pnpm@12.26.0 -r typecheck
+      - name: Lint
+        run: node_modules/.bin/eslint .
+      - name: Skill lint (frontmatter, references, schemas, em dashes)
+        run: bash scripts/check-skills.sh --strict
+      - name: Scrub check (files and history)
+        run: bash scripts/scrub-check.sh --history
+      - name: Static evals (contracts, scenarios)
+        run: python3 -I packages/evals/run_evals.py --static
+      - name: Reference Playwright suite
+        working-directory: packages/playwright-suite
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test --retries=0
+
+  behavioural-evals:
+    if: github.event_name == 'workflow_dispatch' && inputs.behavioural
+    needs: checks
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      EVALS_BARE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Require the API key secret
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Set the ANTHROPIC_API_KEY repository secret to run behavioural evals."
+            exit 1
+          fi
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Behavioural evals
+        env:
+          SCENARIO: ${{ inputs.scenario }}
+        run: |
+          if [ -n "$SCENARIO" ]; then
+            python3 -I packages/evals/run_evals.py --behavioural --scenario "$SCENARIO"
+          else
+            python3 -I packages/evals/run_evals.py --behavioural
+          fi
+      - name: Upload eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: packages/evals/results/*.json

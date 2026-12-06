@@ -1,0 +1,42 @@
+{
+  "skill": "qa-automation-audit",
+  "rules": [
+    {
+      "id": "links-safety",
+      "pattern": "shared/safety\\.md",
+      "why": "hard rules apply to every skill"
+    },
+    {
+      "id": "description-use-when",
+      "in": "description",
+      "pattern": "\\bUse when\\b",
+      "why": "trigger guidance"
+    },
+    {
+      "id": "description-not-for",
+      "in": "description",
+      "pattern": "\\bNot for\\b",
+      "why": "counter-trigger guidance"
+    },
+    {
+      "id": "read-only",
+      "pattern": "\\*\\*Read-only\\.\\*\\*"
+    },
+    {
+      "id": "only-passed",
+      "pattern": "Only `passed` cases are audited"
+    },
+    {
+      "id": "evidence",
+      "pattern": "Evidence for every score"
+    },
+    {
+      "id": "gate-before-handoff",
+      "pattern": "Start the script stage"
+    },
+    {
+      "id": "writes-artifact",
+      "pattern": "audit\\.json"
+    }
+  ]
+}

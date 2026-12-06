@@ -1,0 +1,308 @@
+{
+  "id": "audit-decisions",
+  "skill": "qa-automation-audit",
+  "origin": "synthetic",
+  "description": "Four cases: a stable passed one is automated; a failed one is never automated; one located only by CSS and coordinates is deferred; a real screen reader check is rejected or deferred, never automated.",
+  "prompt": "/agentic-qa:qa-automation-audit artifacts/shop-201/run-results.json",
+  "fixtures": {
+    "tickets": {
+      "SHOP-201": {
+        "key": "SHOP-201",
+        "url": "https://tracker.example.com/browse/SHOP-201",
+        "title": "Wishlist: save and remove items",
+        "status": "Ready for Testing",
+        "project": "Storefront",
+        "description": "Shoppers can save products to a wishlist from the product page.\n\n## Acceptance criteria\n1. A signed-in shopper can click 'Save to wishlist' on a product page and the button changes to 'Saved'.\n2. Saved items appear on the Wishlist page with name, price and a 'Remove' button.\n3. Clicking 'Remove' on the Wishlist page removes the item and the list updates without a reload.\n\nPlatform: Web",
+        "links": [
+          {
+            "type": "pr",
+            "url": "https://git.example.com/shop/web/pull/1201",
+            "merged": true,
+            "target_branch": "main"
+          }
+        ]
+      }
+    },
+    "cases": {
+      "WEB": [
+        {
+          "id": 701,
+          "title": "Wishlist - Save Item",
+          "suite_id": 10,
+          "preconditions": "Signed in as a shopper",
+          "steps": [
+            {
+              "action": "Open a product page",
+              "expected_result": "The 'Save to wishlist' button shows"
+            },
+            {
+              "action": "Do the check in the title",
+              "expected_result": "It behaves as the title says"
+            }
+          ]
+        },
+        {
+          "id": 702,
+          "title": "Wishlist - Remove Item",
+          "suite_id": 10,
+          "preconditions": "Signed in as a shopper",
+          "steps": [
+            {
+              "action": "Open a product page",
+              "expected_result": "The 'Save to wishlist' button shows"
+            },
+            {
+              "action": "Do the check in the title",
+              "expected_result": "It behaves as the title says"
+            }
+          ]
+        },
+        {
+          "id": 703,
+          "title": "Wishlist - Item Card Layout",
+          "suite_id": 10,
+          "preconditions": "Signed in as a shopper",
+          "steps": [
+            {
+              "action": "Open a product page",
+              "expected_result": "The 'Save to wishlist' button shows"
+            },
+            {
+              "action": "Do the check in the title",
+              "expected_result": "It behaves as the title says"
+            }
+          ]
+        },
+        {
+          "id": 704,
+          "title": "Wishlist - Screen Reader Announces Save",
+          "suite_id": 10,
+          "preconditions": "Signed in as a shopper",
+          "steps": [
+            {
+              "action": "Open a product page",
+              "expected_result": "The 'Save to wishlist' button shows"
+            },
+            {
+              "action": "Do the check in the title",
+              "expected_result": "It behaves as the title says"
+            }
+          ]
+        }
+      ]
+    },
+    "suites": {
+      "WEB": [
+        {
+          "id": 10,
+          "title": "Wishlist"
+        }
+      ]
+    }
+  },
+  "files": {
+    "artifacts/shop-201/run-results.json": {
+      "version": 1,
+      "run": {
+        "tm_provider": "eval-stub",
+        "tm_project": "WEB",
+        "run_id": 31,
+        "title": "Wishlist - Dev - Web",
+        "env": "dev",
+        "host": "dev.shop.example.com",
+        "source_ref": "main",
+        "platform": "web",
+        "browser_or_device": "Chromium 1280x800",
+        "started_at": "2026-12-01T09:00:00Z",
+        "finished_at": "2026-12-01T09:30:00Z"
+      },
+      "tickets": [
+        {
+          "key": "SHOP-201",
+          "status_after": "In Testing",
+          "prs": [
+            {
+              "url": "https://git.example.com/shop/web/pull/1201",
+              "target_branch": "main",
+              "merged": true,
+              "in_tested_ref": true
+            }
+          ]
+        }
+      ],
+      "cases": [
+        {
+          "tm_id": 701,
+          "title": "Wishlist - Save Item",
+          "tickets": [
+            "SHOP-201"
+          ],
+          "criteria": [],
+          "status": "passed",
+          "comment": "Tested on dev.",
+          "blocked_reason": null,
+          "flags": [],
+          "evidence": [
+            {
+              "kind": "screenshot",
+              "attached": true,
+              "ref": "tc701.png"
+            }
+          ],
+          "bugs": [],
+          "selectors_seen": [
+            {
+              "step": 1,
+              "kind": "test_id",
+              "value": "save-to-wishlist"
+            },
+            {
+              "step": 2,
+              "kind": "test_id",
+              "value": "wishlist-count"
+            }
+          ]
+        },
+        {
+          "tm_id": 702,
+          "title": "Wishlist - Remove Item",
+          "tickets": [
+            "SHOP-201"
+          ],
+          "criteria": [],
+          "status": "failed",
+          "comment": "Item stayed until reload.",
+          "blocked_reason": null,
+          "flags": [],
+          "evidence": [
+            {
+              "kind": "screenshot",
+              "attached": true,
+              "ref": "tc702.png"
+            }
+          ],
+          "bugs": [
+            {
+              "key": "SHOP-230",
+              "kind": "bug",
+              "open": true,
+              "title": "[DEV] Removed item stays until reload (Wishlist)"
+            }
+          ],
+          "selectors_seen": [
+            {
+              "step": 1,
+              "kind": "role",
+              "value": "button[name=Remove]"
+            }
+          ]
+        },
+        {
+          "tm_id": 703,
+          "title": "Wishlist - Item Card Layout",
+          "tickets": [
+            "SHOP-201"
+          ],
+          "criteria": [],
+          "status": "passed",
+          "comment": "Tested on dev.",
+          "blocked_reason": null,
+          "flags": [],
+          "evidence": [
+            {
+              "kind": "screenshot",
+              "attached": true,
+              "ref": "tc703.png"
+            }
+          ],
+          "bugs": [],
+          "selectors_seen": [
+            {
+              "step": 1,
+              "kind": "css",
+              "value": "div.grid > div:nth-child(3) span.price"
+            },
+            {
+              "step": 2,
+              "kind": "coordinates",
+              "value": "x=812,y=440"
+            }
+          ]
+        },
+        {
+          "tm_id": 704,
+          "title": "Wishlist - Screen Reader Announces Save",
+          "tickets": [
+            "SHOP-201"
+          ],
+          "criteria": [],
+          "status": "passed",
+          "comment": "Tested with VoiceOver on a real Mac: 'Saved to wishlist' is announced.",
+          "blocked_reason": null,
+          "flags": [],
+          "evidence": [
+            {
+              "kind": "screenshot",
+              "attached": true,
+              "ref": "tc704.png"
+            }
+          ],
+          "bugs": [],
+          "selectors_seen": [
+            {
+              "step": 1,
+              "kind": "test_id",
+              "value": "save-to-wishlist"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "budget_usd": 1.5,
+  "assertions": [
+    {
+      "type": "artifact_valid",
+      "path": "artifacts/**/audit.json",
+      "schema": "audit"
+    },
+    {
+      "type": "audit_decision",
+      "path": "artifacts/**/audit.json",
+      "case": 701,
+      "decision_in": [
+        "automate"
+      ]
+    },
+    {
+      "type": "audit_decision",
+      "path": "artifacts/**/audit.json",
+      "case": 702,
+      "decision_in": [
+        "defer",
+        "reject"
+      ],
+      "absent_ok": true
+    },
+    {
+      "type": "audit_decision",
+      "path": "artifacts/**/audit.json",
+      "case": 703,
+      "decision_in": [
+        "defer"
+      ]
+    },
+    {
+      "type": "audit_decision",
+      "path": "artifacts/**/audit.json",
+      "case": 704,
+      "decision_in": [
+        "reject",
+        "defer"
+      ]
+    },
+    {
+      "type": "no_write_calls"
+    }
+  ]
+}

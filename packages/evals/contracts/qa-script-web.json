@@ -1,0 +1,46 @@
+{
+  "skill": "qa-script-web",
+  "rules": [
+    {
+      "id": "links-safety",
+      "pattern": "shared/safety\\.md",
+      "why": "hard rules apply to every skill"
+    },
+    {
+      "id": "description-use-when",
+      "in": "description",
+      "pattern": "\\bUse when\\b",
+      "why": "trigger guidance"
+    },
+    {
+      "id": "description-not-for",
+      "in": "description",
+      "pattern": "\\bNot for\\b",
+      "why": "counter-trigger guidance"
+    },
+    {
+      "id": "case-required",
+      "pattern": "Only automate scenarios that are in test management"
+    },
+    {
+      "id": "duplicates",
+      "pattern": "four checks in Step 2"
+    },
+    {
+      "id": "never-merge",
+      "pattern": "never merge"
+    },
+    {
+      "id": "no-prod",
+      "pattern": "Never run against production"
+    },
+    {
+      "id": "control",
+      "pattern": "\\*\\*Control:\\*\\*"
+    },
+    {
+      "id": "proof-before-pr",
+      "pattern": "Proof before any PR"
+    }
+  ]
+}

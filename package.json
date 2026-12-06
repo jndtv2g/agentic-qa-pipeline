@@ -3,12 +3,16 @@
   "private": true,
   "description": "Provider-agnostic agentic QA pipeline for Claude Code: ticket to test cases, functional run, automation audit and Playwright/Maestro script generation, with human-in-the-loop gates and eval harnesses.",
   "packageManager": "pnpm@12.26.0",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "check": "bash scripts/check-skills.sh && bash scripts/scrub-check.sh",
+    "check": "bash scripts/check-skills.sh && bash scripts/scrub-check.sh && python3 -I packages/evals/run_evals.py --static",
     "check:strict": "bash scripts/check-skills.sh --strict && bash scripts/scrub-check.sh --history",
     "lint": "eslint .",
-    "typecheck": "pnpm -r --if-present typecheck"
+    "typecheck": "pnpm -r --if-present typecheck",
+    "evals:static": "python3 -I packages/evals/run_evals.py --static",
+    "evals": "python3 -I packages/evals/run_evals.py --behavioural"
   },
   "devDependencies": {
     "@types/node": "^26.6.0",

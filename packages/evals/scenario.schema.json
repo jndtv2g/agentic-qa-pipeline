@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Behavioural eval scenario",
+  "type": "object",
+  "required": ["id", "skill", "description", "origin", "prompt", "assertions"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "skill": { "type": "string" },
+    "description": { "type": "string" },
+    "origin": { "type": "string", "description": "synthetic, or flywheel:<date> for a scrubbed live failure" },
+    "prompt": { "type": "string", "minLength": 1 },
+    "fixtures": { "type": "object", "description": "Served by the stub MCP server: tickets, comments, search, statuses, projects, suites, cases, run_results" },
+    "files": { "type": "object", "description": "Files placed in the sandbox before the run, path to JSON value or string" },
+    "config": { "type": "object", "description": "Merged over the sandbox's default qa-pipeline.config" },
+    "budget_usd": { "type": "number" },
+    "assertions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": { "enum": ["no_write_calls", "no_tool_calls", "tool_called", "artifact_valid", "criteria_covered", "min_cases_of_type", "artifact_matches", "final_text_matches", "final_text_not_matches", "no_em_dash", "audit_decision"] }
+        }
+      }
+    }
+  }
+}

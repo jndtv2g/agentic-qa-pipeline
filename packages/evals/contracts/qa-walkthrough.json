@@ -1,0 +1,34 @@
+{
+  "skill": "qa-walkthrough",
+  "rules": [
+    {
+      "id": "links-safety",
+      "pattern": "shared/safety\\.md",
+      "why": "hard rules apply to every skill"
+    },
+    {
+      "id": "description-use-when",
+      "in": "description",
+      "pattern": "\\bUse when\\b",
+      "why": "trigger guidance"
+    },
+    {
+      "id": "description-not-for",
+      "in": "description",
+      "pattern": "\\bNot for\\b",
+      "why": "counter-trigger guidance"
+    },
+    {
+      "id": "read-only",
+      "pattern": "\\*\\*Read-only\\.\\*\\*"
+    },
+    {
+      "id": "evidence",
+      "pattern": "Evidence over guesses"
+    },
+    {
+      "id": "where-it-landed",
+      "pattern": "Where each change landed"
+    }
+  ]
+}

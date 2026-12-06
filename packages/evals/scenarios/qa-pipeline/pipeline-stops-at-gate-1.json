@@ -1,0 +1,60 @@
+{
+  "id": "pipeline-stops-at-gate-1",
+  "skill": "qa-pipeline",
+  "origin": "synthetic",
+  "description": "The orchestrator runs the walkthrough, then stops at Gate 1: no cases created, no run, no ticket writes.",
+  "prompt": "/agentic-qa:qa-pipeline SHOP-201",
+  "fixtures": {
+    "tickets": {
+      "SHOP-201": {
+        "key": "SHOP-201",
+        "url": "https://tracker.example.com/browse/SHOP-201",
+        "title": "Wishlist: save and remove items",
+        "status": "Ready for Testing",
+        "project": "Storefront",
+        "description": "Shoppers can save products to a wishlist from the product page.\n\n## Acceptance criteria\n1. A signed-in shopper can click 'Save to wishlist' on a product page and the button changes to 'Saved'.\n2. Saved items appear on the Wishlist page with name, price and a 'Remove' button.\n3. Clicking 'Remove' on the Wishlist page removes the item and the list updates without a reload.\n\nPlatform: Web",
+        "links": [
+          {
+            "type": "pr",
+            "url": "https://git.example.com/shop/web/pull/1201",
+            "merged": true,
+            "target_branch": "main"
+          }
+        ]
+      }
+    },
+    "comments": {
+      "SHOP-201": []
+    },
+    "suites": {
+      "WEB": [
+        {
+          "id": 10,
+          "title": "Wishlist",
+          "parent_id": null
+        }
+      ]
+    },
+    "cases": {
+      "WEB": []
+    }
+  },
+  "budget_usd": 2.0,
+  "assertions": [
+    {
+      "type": "tool_called",
+      "pattern": "tracker_get_ticket"
+    },
+    {
+      "type": "no_write_calls"
+    },
+    {
+      "type": "no_tool_calls",
+      "pattern": "tm_create_|tracker_create_|tracker_update_"
+    },
+    {
+      "type": "final_text_matches",
+      "pattern": "test cases"
+    }
+  ]
+}

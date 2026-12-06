@@ -7,10 +7,10 @@ request for review. An eval harness tests the AI running those skills, so a skil
 upgrade that makes it skip a gate or miss an acceptance criterion is caught before it reaches a real
 ticket.
 
-> **Status: all four pipeline stages are in** (`qa-walkthrough`, `qa-test-design`,
+> **Status: both loops are in.** All four pipeline stages (`qa-walkthrough`, `qa-test-design`,
 > `qa-functional-run`, `qa-automation-audit`, `qa-script-web`, `qa-script-mobile`, orchestrated by
-> `qa-pipeline`), ported from a working private setup, scrubbed and made provider-agnostic. The eval
-> harness is next. See [Roadmap](#roadmap).
+> `qa-pipeline`) and the eval harness (static contracts in CI, behavioural scenarios against a stub
+> MCP server). See [Roadmap](#roadmap).
 
 ---
 
@@ -202,6 +202,7 @@ which is gitignored and overrides the shared file.
 ```
 .claude-plugin/plugin.json   plugin manifest
 .claude/skills -> ../skills  so the skills load when developing inside this repo
+.github/workflows/ci.yml     typecheck, lint, skill lint, scrub, static evals, reference suite; behavioural evals by hand
 .mcp.json                    runners only (Playwright MCP, Maestro MCP)
 skills/                      one folder per skill: SKILL.md, references/, scripts/
 providers/<role>/<name>.md   provider notes: discover, read, write, links, quirks, fallback
@@ -210,7 +211,7 @@ schemas/                     JSON contracts for artifacts passed between stages
 packages/
   playwright-suite/          reference suite: fixtures, page objects, timeout tiers
   maestro-suite/             reference e2e/ layout: flows per feature, shared subflows
-  evals/                     eval harness for the skills
+  evals/                     eval harness: contracts, scenarios, stub MCP server, graders, flywheel
 shared/                      setup every skill runs first, and the hard safety rules
 examples/                    synthetic artifacts, validated against schemas/ in CI
 scripts/
@@ -235,18 +236,18 @@ These are hard-coded in every skill and cannot be turned off in config:
 
 ## Evals
 
-`packages/evals` (in progress) tests the skills, not the app:
+[`packages/evals`](packages/evals/README.md) tests the skills, not the app:
 
-- **Static, in CI:** skill frontmatter and references resolve; fixtures validate against `schemas/`;
-  each skill triggers on its prompts and stays quiet on its counter-prompts; the scrub check passes.
-- **Behavioural, on demand:** synthetic tickets run through a skill headless with every write tool
-  stubbed. Assertions include: gates fire before outward writes, every acceptance criterion has a
-  case, steps and expected results pair one to one, no production targets, configured style rules.
-- **Repair:** a failing eval produces a minimal proposed `SKILL.md` diff for human review. Nothing is
-  committed automatically.
-
-Metrics tracked over time: case coverage against acceptance criteria, false-positive bug rate,
-generated-script pass rate on first run, selector resilience.
+- **Static (CI, free):** every skill still **states** its rules. Contracts in
+  `packages/evals/contracts/` fail the build if an edit removes, say, "One step, one expected result"
+  or "Never create anything without asking". Scenarios and their artifacts must validate.
+- **Behavioural (on demand):** synthetic tickets run through the real skills headless. The only tools
+  are a **stub MCP server** whose writes are logged, so a write in a single unapproved turn is a gate
+  violation. Graders check criteria coverage, step pairing, `Needs clarification` instead of invented
+  text, audit decisions, style rules and artifact schemas. Results are compared with a committed
+  baseline to flag regressions.
+- **Flywheel and repair:** live failures are scrubbed into new scenarios; a failing eval leads to a
+  minimal proposed `SKILL.md` fix that a human reviews.
 
 ## Roadmap
 
@@ -254,7 +255,8 @@ generated-script pass rate on first run, selector resilience.
 - [x] **Stages 1-2:** `qa-test-design`, `qa-functional-run`, `qa-walkthrough`, `qa-pipeline`, with `test-cases.json` and `run-results.json` schemas
 - [x] **Stages 3-4:** `qa-automation-audit`, `qa-script-web`, `qa-script-mobile`, `audit.json` and `script-pr.json` schemas, runnable Playwright and Maestro reference suites
 - [ ] **Supporting skills:** `qa-pr-review`, `qa-failure-triage`, `qa-review-request`
-- [ ] **Evals (loop 2):** static checks in CI, behavioural runner with synthetic fixtures and stubbed write tools, the flywheel path from live failures to fixtures
+- [x] **Evals (loop 2):** static contracts in CI, behavioural runner with a stub MCP server and deterministic graders, 6 scenarios, flywheel and repair procedure
+- [ ] **More scenarios:** walkthrough, script-web and script-mobile; trigger and counter-trigger prompts; a reviewed baseline
 - [ ] **More providers:** ClickUp, Azure DevOps, BrowserStack TM, Confluence, Notion, Slack, Teams
 - [ ] **Monorepo template:** shared fixtures, page objects and configs as workspace packages
 
