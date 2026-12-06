@@ -1,0 +1,74 @@
+# qa-pipeline.config.yaml
+# Copy to the root of the repo you run the pipeline from (or ~/.config/agentic-qa/).
+# Personal values (your own test org, project, channel ids) go in
+# qa-pipeline.config.local.yaml next to it, which is gitignored and overrides this file.
+
+version: 1
+
+# Which tool fills each role. Each value must match a file in providers/<role>/<value>.md.
+providers:
+  tracker: jira              # jira | linear | clickup | azure-devops
+  test_management: qase     # qase | browserstack-tm
+  docs: confluence          # confluence | notion | none
+  chat: slack               # slack | teams | none
+  flags: none               # posthog | launchdarkly | none
+  web_runner: playwright-mcp
+  mobile_runner: maestro-mcp
+
+# Where the change can be tested. The pipeline refuses any host or app id listed under production.
+environments:
+  dev:
+    web_url: ${APP_BASE_URL_DEV}
+    source: main branch
+    use_for: feature testing
+  staging:
+    web_url: ${APP_BASE_URL_STAGING}
+    source: release tag
+    use_for: regression and UAT
+production:
+  hosts: []                 # e.g. ["app.example.com"]
+  app_ids: []               # e.g. ["com.example.app"]
+
+test_management:
+  projects:
+    web: WEB                 # project code for web cases
+    mobile: MOB              # project code for mobile cases
+  case_ticket_line: "Ticket: {key}"   # line in each case description linking it to the ticket
+  evidence_location: test_management  # test_management | tracker | both
+
+tracker:
+  statuses:
+    picked_up: In Testing
+    passed: Ready for Staging Testing
+    failed: QA Failed
+  bug:
+    title_format: "[{env}] {symptom} ({area})"
+    labels: [QA]
+    assign_to: pr_author     # pr_author | unassigned | <user>
+  qa_comment:
+    heading: "Manual QA - {checklist_section}"
+    include_execution_table: true
+  respect_other_testers: true  # never override another tester's results, comment or status move
+
+automation:
+  web:
+    repo: ../your-e2e-repo     # where qa-script-web writes (path or git URL)
+    package: packages/playwright-suite
+  mobile:
+    repo: ../your-mobile-repo
+    write_scope: e2e/          # qa-script-mobile may only write inside this folder
+  pr_mode: straight_through    # straight_through (open the PR when every check is clean) | ask
+  cases_per_pr: 1
+  commit_attribution: false    # add AI co-author trailers and footers to commits and PRs
+
+style:
+  no_em_dashes: true
+  pronouns_default: they/them
+
+gates:                         # human checkpoints; merge review is always on and not listed here
+  approve_cases: true
+  approve_run: true
+  approve_bugs: true
+  approve_tracker_comment: true
+  approve_status_move: true
+  approve_automation_handoff: true

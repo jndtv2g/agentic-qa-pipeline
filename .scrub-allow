@@ -1,0 +1,3 @@
+# One extended regex per line. Lines matching any of these are not reported by scrub-check.sh.
+# Keep this list short and specific.
+github\.com/jndtv2g/agentic-qa-pipeline

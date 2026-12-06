@@ -1,0 +1,14 @@
+{
+  "name": "@agentic-qa/playwright-suite",
+  "private": true,
+  "description": "Reference Playwright suite: fixtures, page-object base, timeout tiers. Starter for forks and the target for Stage 4 evals.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "playwright test",
+    "test:list": "playwright test --list"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.0"
+  }
+}

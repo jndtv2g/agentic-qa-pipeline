@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+.pnpm-store/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+# personal overrides and the private scrub term list never ship
+*.local.yaml
+*.local.json
+.scrub-denylist
+# run artifacts (screenshots, handoff files from real runs)
+QA-runs/

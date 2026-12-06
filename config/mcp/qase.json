@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "qase": {
+      "command": "npx",
+      "args": ["-y", "@qase/mcp-server@3.5.7"],
+      "env": { "QASE_API_TOKEN": "${QASE_API_TOKEN}" }
+    }
+  }
+}

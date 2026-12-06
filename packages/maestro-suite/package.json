@@ -1,0 +1,9 @@
+{
+  "name": "@agentic-qa/maestro-suite",
+  "private": true,
+  "description": "Reference Maestro layout (e2e/ folder) that qa-script-mobile generates into.",
+  "scripts": {
+    "check": "maestro check-syntax e2e/flows",
+    "test": "maestro test --config e2e/config.yaml e2e/flows"
+  }
+}
