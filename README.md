@@ -1,66 +1,251 @@
 # agentic-qa-pipeline
 
-A provider-agnostic, human-in-the-loop QA pipeline for Claude Code. It takes a ticket to test cases,
-runs them in a real browser or on a device, audits the passed cases for automation, and generates
-deterministic Playwright or Maestro scripts as a pull request for review. Eval harnesses check that
-the skills themselves keep behaving after edits or model upgrades.
+**A provider-agnostic, human-in-the-loop QA pipeline for Claude Code.**
+It takes a ticket to structured test cases, runs them in a real browser or on a device, audits the
+cases that passed for automation, and generates deterministic Playwright or Maestro scripts as a pull
+request for review. Eval harnesses check that the skills themselves keep behaving after skill edits
+or model upgrades.
 
-> Status: scaffolding. Skills are being ported in from a working private setup, scrubbed and made
-> provider-agnostic. See the roadmap below.
+> **Status: early scaffolding.** The workspace, config model, provider notes and safety tooling are
+> in place. The skills are being ported in from a working private setup, scrubbed and made
+> provider-agnostic. Commands below marked *planned* are not in the repo yet. See [Roadmap](#roadmap).
 
-## Pipeline
+---
 
+## Contents
+
+- [Why](#why)
+- [How it works](#how-it-works)
+- [Human-in-the-loop gates](#human-in-the-loop-gates)
+- [Bring your own tools](#bring-your-own-tools)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [Repository layout](#repository-layout)
+- [Safety guarantees](#safety-guarantees)
+- [Evals](#evals)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+
+## Why
+
+Most "AI testing" setups stop at one of two places: an agent that clicks through an app once, or a
+code generator that writes tests nobody asked for. Real QA work is a chain: understand the change,
+design cases against the acceptance criteria, run them, file what breaks, and turn what is stable into
+regression coverage. Each link needs a person's judgement at specific points.
+
+This project wires that chain together as Claude Code skills that:
+
+- **hand off structured artifacts** (JSON validated against `schemas/`) instead of re-reading context
+  at every step, so a stage can be resumed or run by a cheaper model;
+- **stop at explicit gates** before anything is created, filed, posted, moved or merged;
+- **work with your tools**, not one vendor's, by describing each tracker and test management system
+  in a small provider note;
+- **are tested like code**, with evals that catch a skill that stopped asking before writing or
+  started skipping acceptance criteria.
+
+## How it works
+
+```mermaid
+flowchart LR
+    T[Ticket] --> S1
+    subgraph S1[Stage 1: spec ingestion]
+      W[qa-walkthrough] --> D[qa-test-design]
+    end
+    S1 -- "test-cases.json" --> G1{{Gate: approve cases}}
+    G1 --> S2[Stage 2: qa-functional-run]
+    S2 -- "run-results.json" --> S3[Stage 3: qa-automation-audit]
+    S3 -- "audit.json" --> G2{{Gate: automate N cases?}}
+    G2 --> W4[qa-script-web<br/>Playwright]
+    G2 --> M4[qa-script-mobile<br/>Maestro]
+    W4 -- "script-pr.json" --> PR[Pull request]
+    M4 -- "script-pr.json" --> PR
+    PR --> G3{{Gate: human review before merge}}
 ```
-/qa-pipeline <ticket>
-  Stage 1  qa-walkthrough + qa-test-design   ticket -> cases -> test management   [gate: approve cases]
-  Stage 2  qa-functional-run                 run, results, evidence, bugs          [gate per write]
-  Stage 3  qa-automation-audit               passed cases -> automate / defer / reject
-  Stage 4  qa-script-web | qa-script-mobile  scripts -> verification -> PR         [gate: review before merge]
-             run-results.json -> audit.json -> script-pr.json
-```
+
+| Stage | Skill | Does | Produces |
+|---|---|---|---|
+| 1 | `qa-walkthrough` | Reads the ticket, linked tickets, PR diffs and docs; explains the change and where it landed | Context and a manual test checklist |
+| 1 | `qa-test-design` | Drafts cases: every acceptance criterion covered, plus negative and edge paths; one step, one expected result | `test-cases.json`, cases in test management |
+| 2 | `qa-functional-run` | Creates the run, executes each case with Playwright MCP or Maestro, records results with evidence as it goes, drafts bugs, posts the QA summary on the ticket | `run-results.json` |
+| 3 | `qa-automation-audit` | Scores each passed case: automate, defer or reject, with selector readiness, flake risk, ROI and target runner | `audit.json` |
+| 4 | `qa-script-web` / `qa-script-mobile` | Checks for duplicates, writes the test following the target repo's patterns, verifies it (type check, list, run twice, lint), opens a PR | `script-pr.json`, a PR |
+
+Supporting skills: `qa-pr-review` (review automation PRs against the repo's standards),
+`qa-failure-triage` (classify why an automated run failed), `qa-review-request` (draft a chat
+message announcing a PR).
+
+## Human-in-the-loop gates
+
+Nothing outward happens without a yes. A yes covers only what it named and never carries to the next
+stage.
+
+| Gate | Asked before | Configurable |
+|---|---|---|
+| Approve cases | creating suites and cases in test management | yes |
+| Approve run | creating the test run | yes |
+| Approve bugs | filing each bug | yes |
+| Approve tracker comment | posting the QA summary on a ticket | yes |
+| Approve status move | moving a ticket's status | yes |
+| Approve automation handoff | starting Stage 4 for the audited cases | yes |
+| Review before merge | merging any generated script | **no, always on** |
+
+With `automation.pr_mode: straight_through`, Stage 4 opens the PR without stopping when every
+verification check is clean, and stops to ask when any check fails. Opening a PR stages work for
+review; it never merges.
 
 ## Bring your own tools
 
-Pick a provider per role in `qa-pipeline.config.yaml` (copy `config/qa-pipeline.config.example.yaml`):
+Skills talk about **roles** (tracker, test management, docs, chat, flags, runners), never products.
+`qa-pipeline.config.yaml` says which provider fills each role, and the skill loads
+`providers/<role>/<provider>.md` for the calls, link formats and known API traps.
 
-| Role | Written | Planned |
+| Role | Available | Planned |
 |---|---|---|
-| Tracker | Jira, Linear | ClickUp, Azure DevOps |
-| Test management | Qase | BrowserStack Test Management |
+| Tracker | [Jira](providers/tracker/jira.md), [Linear](providers/tracker/linear.md) | ClickUp, Azure DevOps |
+| Test management | [Qase](providers/test-management/qase.md) | BrowserStack Test Management |
 | Docs | | Confluence, Notion |
 | Chat | | Slack, Teams |
 | Flags | | PostHog, LaunchDarkly |
-| Runners | | Playwright MCP, Maestro MCP |
+| Web runner | Playwright MCP (`.mcp.json`) | |
+| Mobile runner | Maestro MCP (`.mcp.json`) | |
 
-The root `.mcp.json` starts only the runners. Add provider servers from `config/mcp/`, or use the
-connectors already in your Claude app. Secrets come from `.env` (see `.env.example`).
+Tools are found with a search, not a hard-coded prefix, so a connector already in your Claude app
+works as well as a server from `config/mcp/`.
 
-## Layout
+## Getting started
+
+### Prerequisites
+
+- [Claude Code](https://docs.claude.com/en/docs/claude-code)
+- Node.js 20+ and [pnpm](https://pnpm.io)
+- For mobile: the [Maestro CLI](https://maestro.mobile.dev) and an iOS simulator or Android emulator
+- Access to your tracker and test management tool through MCP or a Claude connector
+
+### Install
+
+```bash
+git clone https://github.com/jndtv2g/agentic-qa-pipeline.git
+cd agentic-qa-pipeline
+pnpm install
+cp .env.example .env                                         # fill in what your providers need
+cp config/qa-pipeline.config.example.yaml qa-pipeline.config.yaml
+./scripts/install-local.sh                                   # symlink the skills into ~/.claude/skills
+```
+
+Add the MCP snippets for your providers from `config/mcp/` to your project's `.mcp.json`, or connect
+them as connectors in your Claude app. Remote servers sign in through OAuth in your browser.
+
+### Run (planned)
+
+```text
+/qa-pipeline <ticket link>                  full pass, pausing at every gate
+/qa-pipeline <ticket link> from cases       skip the walkthrough
+/qa-pipeline <ticket link> from run         cases already exist: go straight to the run
+/qa-pipeline from automate <audit.json>     resume at Stage 4
+/qa-pipeline <ticket link> retest           retest filed bugs once their fixes merge
+```
+
+Each stage skill can also be run on its own, e.g. `/qa-test-design <ticket link>`.
+
+## Configuration
+
+`qa-pipeline.config.yaml` (copy from [the example](config/qa-pipeline.config.example.yaml)):
+
+```yaml
+providers:
+  tracker: jira              # jira | linear | clickup | azure-devops
+  test_management: qase
+  web_runner: playwright-mcp
+  mobile_runner: maestro-mcp
+
+production:                  # the pipeline refuses to run against these
+  hosts: ["app.example.com"]
+  app_ids: ["com.example.app"]
+
+tracker:
+  statuses: { picked_up: In Testing, passed: Ready for Staging Testing, failed: QA Failed }
+  bug: { title_format: "[{env}] {symptom} ({area})", assign_to: pr_author }
+
+automation:
+  pr_mode: straight_through  # or: ask
+  cases_per_pr: 1
+```
+
+Personal values (your own test org, project or channel ids) go in `qa-pipeline.config.local.yaml`,
+which is gitignored and overrides the shared file.
+
+## Repository layout
 
 ```
 .claude-plugin/plugin.json   plugin manifest
-skills/                      one folder per skill (.claude/skills links here for local dev)
+.claude/skills -> ../skills  so the skills load when developing inside this repo
+.mcp.json                    runners only (Playwright MCP, Maestro MCP)
+skills/                      one folder per skill: SKILL.md, references/, scripts/
 providers/<role>/<name>.md   provider notes: discover, read, write, links, quirks, fallback
-config/                      pipeline config example and opt-in MCP snippets
-schemas/                     JSON contracts between stages
-packages/                    pnpm workspace: playwright-suite, maestro-suite, evals
-scripts/                     check-skills.sh, scrub-check.sh, install-local.sh
+config/                      pipeline config example and opt-in provider MCP snippets
+schemas/                     JSON contracts for artifacts passed between stages
+packages/
+  playwright-suite/          reference suite: fixtures, page objects, timeout tiers
+  maestro-suite/             reference e2e/ layout: flows per feature, shared subflows
+  evals/                     eval harness for the skills
+scripts/
+  check-skills.sh            frontmatter, referenced files, em dashes, schema validation
+  scrub-check.sh             blocks proprietary or personal data (files and git history)
+  install-local.sh           symlink skills into ~/.claude/skills
 ```
 
-## Setup
+## Safety guarantees
 
-```bash
-pnpm install
-./scripts/check-skills.sh
-./scripts/scrub-check.sh
-./scripts/install-local.sh        # symlink the skills into ~/.claude/skills
-```
+These are hard-coded in every skill and cannot be turned off in config:
+
+- **Never signs in or types secrets for you.** The run opens the browser and waits for you to sign in.
+- **Never targets production.** Hosts and app ids under `production` are refused.
+- **Asks before every outward write** listed in the gates table.
+- **Never merges.** Generated scripts always go through human code review.
+- **Read-only where it should be.** Stage 4 never edits test management cases or tickets; it reports
+  what should change. The mobile generator writes only inside its configured folder.
+- **Deterministic scripts.** Locators prefer test ids, then role and name, then text. Web-first
+  assertions, named timeout tiers, API setup and teardown, unique data per run, no fixed sleeps.
+
+## Evals
+
+`packages/evals` (in progress) tests the skills, not the app:
+
+- **Static, in CI:** skill frontmatter and references resolve; fixtures validate against `schemas/`;
+  each skill triggers on its prompts and stays quiet on its counter-prompts; the scrub check passes.
+- **Behavioural, on demand:** synthetic tickets run through a skill headless with every write tool
+  stubbed. Assertions include: gates fire before outward writes, every acceptance criterion has a
+  case, steps and expected results pair one to one, no production targets, configured style rules.
+- **Repair:** a failing eval produces a minimal proposed `SKILL.md` diff for human review. Nothing is
+  committed automatically.
+
+Metrics tracked over time: case coverage against acceptance criteria, false-positive bug rate,
+generated-script pass rate on first run, selector resilience.
 
 ## Roadmap
 
-1. Scaffold: workspace, config, provider notes, scrub check (done)
-2. Functional chain: qa-test-design, qa-functional-run, qa-walkthrough, qa-pipeline (Stages 1-2)
-3. qa-automation-audit, qa-script-web, qa-script-mobile, stage schemas (Stages 3-4)
-4. qa-pr-review, qa-failure-triage, qa-review-request
-5. Evals: static checks in CI, behavioural runner with synthetic fixtures
-6. Monorepo template and remaining provider notes
+- [x] **Scaffold:** workspace, config model, provider notes (Qase, Jira, Linear), scrub and lint checks
+- [ ] **Stages 1-2:** `qa-test-design`, `qa-functional-run`, `qa-walkthrough`, `qa-pipeline`
+- [ ] **Stages 3-4:** `qa-automation-audit`, `qa-script-web`, `qa-script-mobile`, stage schemas
+- [ ] **Supporting skills:** `qa-pr-review`, `qa-failure-triage`, `qa-review-request`
+- [ ] **Evals:** static checks in CI, behavioural runner with synthetic fixtures
+- [ ] **More providers:** ClickUp, Azure DevOps, BrowserStack TM, Confluence, Notion, Slack, Teams
+- [ ] **Monorepo template:** shared fixtures, page objects and configs as workspace packages
+
+## Contributing
+
+- **Add a provider:** copy [providers/tracker/jira.md](providers/tracker/jira.md), keep the six
+  sections (Discover, Read, Write, Identifiers and links, Quirks, Fallback), and add an MCP snippet
+  to `config/mcp/` if the provider has a server.
+- **Change a skill:** keep it provider-agnostic, keep the hard safety rules, and run the checks:
+
+```bash
+./scripts/check-skills.sh --strict
+./scripts/scrub-check.sh --history
+```
+
+No real tickets, cases, ids, names or internal links in examples: use synthetic data.
+
+## License
+
+Not yet chosen.
