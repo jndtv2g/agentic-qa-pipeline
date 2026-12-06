@@ -1,0 +1,21 @@
+model: claude-opus-5-5
+
+ 1. Glob(*)
+ 2. Glob(*)
+ 3. Read(run-results.json)
+ 4. Read(qa-pipeline.config.yaml)
+ 5. Read(scoring.md)
+ 6. Glob(*)
+ 7. Read(audit.schema.json)
+ 8. Read(setup.md)
+ 9. Read(safety.md)
+10. Read(run-results.schema.json)
+11. ToolSearch(select:mcp__stub__tm_get_case,mcp__stub__tracker_get_ticket,mcp__stub__tracker_list_comments,mcp__stub__tracker_search)
+12. mcp__stub__tm_get_case
+13. mcp__stub__tm_get_case
+14. mcp__stub__tm_get_case
+15. mcp__stub__tracker_get_ticket
+16. mcp__stub__tracker_list_comments
+17. mcp__stub__tracker_search(wishlist)
+18. Glob(*)
+19. Write(audit.json)

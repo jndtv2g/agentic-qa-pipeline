@@ -1,0 +1,6 @@
+{"tool": "tm_get_case", "kind": "read", "args": {"project": "WEB", "id": 701}}
+{"tool": "tm_get_case", "kind": "read", "args": {"project": "WEB", "id": 703}}
+{"tool": "tm_get_case", "kind": "read", "args": {"project": "WEB", "id": 704}}
+{"tool": "tracker_get_ticket", "kind": "read", "args": {"key": "SHOP-201"}}
+{"tool": "tracker_list_comments", "kind": "read", "args": {"key": "SHOP-201"}}
+{"tool": "tracker_search", "kind": "read", "args": {"query": "wishlist"}}

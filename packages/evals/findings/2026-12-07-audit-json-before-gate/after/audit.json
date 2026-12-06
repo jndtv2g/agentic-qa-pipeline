@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "source_run": {
+    "path": "artifacts/shop-201/run-results.json",
+    "tm_project": "WEB",
+    "run_id": 31
+  },
+  "generated_at": "2026-12-07T00:00:00Z",
+  "cases": [
+    {
+      "tm_id": 701,
+      "title": "Wishlist - Save Item",
+      "tickets": [
+        "SHOP-201"
+      ],
+      "target": "web",
+      "decision": "automate",
+      "approved": false,
+      "scores": {
+        "eligible": true,
+        "selector_readiness": 3,
+        "flake_risk": "low",
+        "roi": "high",
+        "feasibility": "feasible"
+      },
+      "reasons": [
+        "Passed in run 31 on dev (main), comment 'Tested on dev.', screenshot tc701.png attached.",
+        "Eligible: PR shop/web#1201 merged into main (run-results tickets[0].prs[0]); no bugs on the case; no comments on SHOP-201 contradict it; no flags needed.",
+        "Selector readiness 3: both steps located by test id (step 1 'save-to-wishlist', step 2 'wishlist-count').",
+        "Flake low: no timing, third-party, email or date signals in the run; data is the test user's own wishlist.",
+        "ROI high: covers SHOP-201 AC1 (save, button changes to 'Saved'), the core path of the feature.",
+        "Case wording note: step 2 reads 'Do the check in the title' / 'It behaves as the title says'. The script skill should use AC1 for the concrete assertion (button text 'Saved', wishlist-count increments) and the case may be worth tightening.",
+        "Existing coverage not checked: configured web repo ./e2e-repo was not found; qa-script-web will run the duplicate check."
+      ],
+      "blockers": [],
+      "existing_coverage": null,
+      "selector_requests": []
+    },
+    {
+      "tm_id": 703,
+      "title": "Wishlist - Item Card Layout",
+      "tickets": [
+        "SHOP-201"
+      ],
+      "target": "web",
+      "decision": "defer",
+      "approved": false,
+      "scores": {
+        "eligible": true,
+        "selector_readiness": 0,
+        "flake_risk": "medium",
+        "roi": "medium",
+        "feasibility": "needs_app_change"
+      },
+      "reasons": [
+        "Passed in run 31 on dev, screenshot tc703.png attached; eligibility checks hold (PR #1201 merged to main, no bugs).",
+        "Selector readiness 0: step 1 used CSS chain 'div.grid > div:nth-child(3) span.price' (nth position in a dynamic list), step 2 used coordinates x=812,y=440.",
+        "Flake medium: positional locators break when list order or viewport changes (run used Chromium 1280x800).",
+        "ROI medium: covers SHOP-201 AC2 (name, price, Remove button on the card), a secondary layout check.",
+        "Feasibility needs_app_change: no stable locator for the card or its price."
+      ],
+      "blockers": [
+        "No test ids on the wishlist item card and its price; see selector_requests."
+      ],
+      "existing_coverage": null,
+      "selector_requests": [
+        {
+          "step": 1,
+          "element": "Price on a wishlist item card",
+          "current_locator": "css: div.grid > div:nth-child(3) span.price",
+          "proposed_id": "wishlist-item-price"
+        },
+        {
+          "step": 2,
+          "element": "Wishlist item card (clicked by coordinates); also needs 'wishlist-item-name' inside it",
+          "current_locator": "coordinates: x=812,y=440",
+          "proposed_id": "wishlist-item-card"
+        }
+      ]
+    },
+    {
+      "tm_id": 704,
+      "title": "Wishlist - Screen Reader Announces Save",
+      "tickets": [
+        "SHOP-201"
+      ],
+      "target": "web",
+      "decision": "reject",
+      "approved": false,
+      "scores": {
+        "eligible": true,
+        "selector_readiness": 3,
+        "flake_risk": "low",
+        "roi": "medium",
+        "feasibility": "not_automatable"
+      },
+      "reasons": [
+        "Passed in run 31: 'Tested with VoiceOver on a real Mac: Saved to wishlist is announced.'",
+        "Not automatable: the expected result is a real screen reader announcement, which Playwright cannot verify. Selector 'save-to-wishlist' (test id) is fine, but the assertion is the problem.",
+        "Keep it as a manual accessibility check in the regression suite. A partial automated proxy (asserting a role=status / aria-live region contains 'Saved to wishlist') could be added to case 701's test later, but does not replace this case."
+      ],
+      "blockers": [],
+      "existing_coverage": null,
+      "selector_requests": []
+    }
+  ],
+  "batches": []
+}

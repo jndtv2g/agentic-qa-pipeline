@@ -249,6 +249,12 @@ These are hard-coded in every skill and cannot be turned off in config:
 - **Flywheel and repair:** live failures are scrubbed into new scenarios; a failing eval leads to a
   minimal proposed `SKILL.md` fix that a human reviews.
 
+**First real finding.** The first full behavioural run caught `qa-automation-audit` saving
+`audit.json` only *after* asking which cases to automate: correct decisions, but a run stopped at the
+question lost them, and Stage 4 had nothing to read. Every static check had passed. A one-step
+reorder fixed it, the unchanged scenario now passes, and a new contract rule guards it in CI.
+Evidence from both runs: [packages/evals/findings](packages/evals/findings/2026-12-07-audit-json-before-gate/README.md).
+
 ## Roadmap
 
 - [x] **Scaffold:** workspace, config model, provider notes (Qase, Jira, Linear), scrub and lint checks

@@ -64,6 +64,12 @@ Each behavioural run writes `results/<timestamp>.json` (ignored by git) and comp
 `results/baseline.json` (committed): scenarios that passed in the baseline and fail now are
 **regressions**. Promote a run to the baseline once you have reviewed it.
 
+## Findings
+
+Defects the evals have caught, with before and after evidence: [`findings/`](findings/README.md).
+The first: the automation audit only saved `audit.json` after asking which cases to automate, so a
+run stopped at that question lost the audit. Found by `audit-decisions`, fixed in `96b76d1`.
+
 ## Growing the suite
 
 Live failures become scenarios through the flywheel: `flywheel/README.md`. The repair loop for a

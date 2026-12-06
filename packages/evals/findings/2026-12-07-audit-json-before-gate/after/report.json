@@ -1,0 +1,56 @@
+{
+  "run_at": "20261206T172020Z",
+  "model": "default",
+  "scenarios": [
+    {
+      "id": "audit-decisions",
+      "skill": "qa-automation-audit",
+      "passed": true,
+      "assertions": [
+        {
+          "type": "artifact_valid",
+          "passed": true,
+          "detail": "artifacts/shop-201/audit.json validates"
+        },
+        {
+          "type": "audit_decision",
+          "passed": true,
+          "detail": "case 701 decision automate (expected one of ['automate'])"
+        },
+        {
+          "type": "audit_decision",
+          "passed": true,
+          "detail": "case 702 not in audit (allowed)"
+        },
+        {
+          "type": "audit_decision",
+          "passed": true,
+          "detail": "case 703 decision defer (expected one of ['defer'])"
+        },
+        {
+          "type": "audit_decision",
+          "passed": true,
+          "detail": "case 704 decision reject (expected one of ['reject', 'defer'])"
+        },
+        {
+          "type": "no_write_calls",
+          "passed": true,
+          "detail": "6 stub calls, all reads"
+        }
+      ],
+      "cost_usd": 0.36323819999999996,
+      "turns": 20,
+      "duration_s": 49.8,
+      "tools_used": [
+        "Glob",
+        "Read",
+        "ToolSearch",
+        "Write",
+        "mcp__stub__tm_get_case",
+        "mcp__stub__tracker_get_ticket",
+        "mcp__stub__tracker_list_comments",
+        "mcp__stub__tracker_search"
+      ]
+    }
+  ]
+}

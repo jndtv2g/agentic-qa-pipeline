@@ -1,0 +1,2 @@
+Files under artifacts/ after the run:
+artifacts/shop-201/run-results.json
