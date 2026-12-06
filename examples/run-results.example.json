@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "run": {
+    "tm_provider": "qase",
+    "tm_project": "WEB",
+    "run_id": 77,
+    "url": "https://app.qase.io/run/WEB/dashboard/77",
+    "title": "Discount Codes - Dev - Web",
+    "env": "dev",
+    "host": "dev.shop.example.com",
+    "source_ref": "main",
+    "platform": "web",
+    "browser_or_device": "Chromium 1280x800",
+    "emulated": [],
+    "started_at": "2026-12-01T09:00:00Z",
+    "finished_at": "2026-12-01T09:40:00Z"
+  },
+  "tickets": [
+    {
+      "key": "SHOP-101",
+      "url": "https://tracker.example.com/browse/SHOP-101",
+      "status_before": "Ready for Testing",
+      "status_after": "In Testing",
+      "prs": [{ "url": "https://git.example.com/shop/web/pull/900", "target_branch": "main", "merged": true, "in_tested_ref": true }],
+      "qa_comment_url": null,
+      "other_tester": null
+    }
+  ],
+  "cases": [
+    {
+      "tm_id": 501,
+      "title": "Discount Code - Valid Code Applied",
+      "tickets": ["SHOP-101"],
+      "criteria": ["AC1"],
+      "status": "passed",
+      "comment": "Tested on dev (dev.shop.example.com, main), Chromium 1280x800. Total went from 50.00 to 45.00.",
+      "blocked_reason": null,
+      "flags": [],
+      "evidence": [{ "kind": "screenshot", "attached": true, "ref": "tc01-step2.png" }],
+      "bugs": [],
+      "selectors_seen": [
+        { "step": 2, "kind": "label", "value": "Discount code" },
+        { "step": 2, "kind": "role", "value": "button[name=Apply]" },
+        { "step": 2, "kind": "test_id", "value": "order-total" }
+      ]
+    },
+    {
+      "tm_id": 502,
+      "title": "Discount Code - Expired Code",
+      "tickets": ["SHOP-101"],
+      "criteria": ["AC2"],
+      "status": "failed",
+      "comment": "Tested on dev. Message reads 'Invalid code' instead of 'This code has expired'.",
+      "blocked_reason": null,
+      "flags": [],
+      "evidence": [{ "kind": "screenshot", "attached": true, "ref": "tc02-step2.png" }],
+      "bugs": [{ "key": "SHOP-140", "url": "https://tracker.example.com/browse/SHOP-140", "kind": "bug", "title": "[DEV] Expired discount code shows 'Invalid code' (Checkout)", "open": true }],
+      "selectors_seen": [{ "step": 2, "kind": "text", "value": "Invalid code" }]
+    }
+  ]
+}

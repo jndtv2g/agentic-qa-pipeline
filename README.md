@@ -6,9 +6,10 @@ cases that passed for automation, and generates deterministic Playwright or Maes
 request for review. Eval harnesses check that the skills themselves keep behaving after skill edits
 or model upgrades.
 
-> **Status: early scaffolding.** The workspace, config model, provider notes and safety tooling are
-> in place. The skills are being ported in from a working private setup, scrubbed and made
-> provider-agnostic. Commands below marked *planned* are not in the repo yet. See [Roadmap](#roadmap).
+> **Status: Stages 1 and 2 are in.** `qa-walkthrough`, `qa-test-design`, `qa-functional-run` and the
+> `qa-pipeline` orchestrator are ported from a working private setup, scrubbed and made
+> provider-agnostic. Stages 3 and 4 are next; until then the pipeline stops after the run and hands
+> you `run-results.json`. See [Roadmap](#roadmap).
 
 ---
 
@@ -135,13 +136,13 @@ cp config/qa-pipeline.config.example.yaml qa-pipeline.config.yaml
 Add the MCP snippets for your providers from `config/mcp/` to your project's `.mcp.json`, or connect
 them as connectors in your Claude app. Remote servers sign in through OAuth in your browser.
 
-### Run (planned)
+### Run
 
 ```text
 /qa-pipeline <ticket link>                  full pass, pausing at every gate
 /qa-pipeline <ticket link> from cases       skip the walkthrough
 /qa-pipeline <ticket link> from run         cases already exist: go straight to the run
-/qa-pipeline from automate <audit.json>     resume at Stage 4
+/qa-pipeline from automate <run-results.json>   resume at Stage 3 (once Stage 3 lands)
 /qa-pipeline <ticket link> retest           retest filed bugs once their fixes merge
 ```
 
@@ -188,8 +189,11 @@ packages/
   playwright-suite/          reference suite: fixtures, page objects, timeout tiers
   maestro-suite/             reference e2e/ layout: flows per feature, shared subflows
   evals/                     eval harness for the skills
+shared/                      setup every skill runs first, and the hard safety rules
+examples/                    synthetic artifacts, validated against schemas/ in CI
 scripts/
   check-skills.sh            frontmatter, referenced files, em dashes, schema validation
+  validate_json.py           dependency-free JSON Schema check (uses jsonschema if installed)
   scrub-check.sh             blocks proprietary or personal data (files and git history)
   install-local.sh           symlink skills into ~/.claude/skills
 ```
@@ -225,7 +229,7 @@ generated-script pass rate on first run, selector resilience.
 ## Roadmap
 
 - [x] **Scaffold:** workspace, config model, provider notes (Qase, Jira, Linear), scrub and lint checks
-- [ ] **Stages 1-2:** `qa-test-design`, `qa-functional-run`, `qa-walkthrough`, `qa-pipeline`
+- [x] **Stages 1-2:** `qa-test-design`, `qa-functional-run`, `qa-walkthrough`, `qa-pipeline`, with `test-cases.json` and `run-results.json` schemas
 - [ ] **Stages 3-4:** `qa-automation-audit`, `qa-script-web`, `qa-script-mobile`, stage schemas
 - [ ] **Supporting skills:** `qa-pr-review`, `qa-failure-triage`, `qa-review-request`
 - [ ] **Evals:** static checks in CI, behavioural runner with synthetic fixtures

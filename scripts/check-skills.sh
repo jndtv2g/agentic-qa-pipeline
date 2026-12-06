@@ -22,6 +22,10 @@ for f in ${skill_files[@]+"${skill_files[@]}"}; do
     # own skill first, then sibling skills (e.g. "see qa-test-run's references/x.md")
     [ -e "$skill/$ref" ] || ls skills/*/"$ref" >/dev/null 2>&1 || { echo "FAIL  $f: references missing file $ref"; fail=1; }
   done
+  # paths from the pipeline root (placeholders like <role> are skipped)
+  for ref in $(grep -oE '(shared|providers|schemas|examples|config)/[A-Za-z0-9._/-]+\.(md|json|yaml)' "$f" | sort -u); do
+    [ -e "$ref" ] || { echo "FAIL  $f: references missing file $ref"; fail=1; }
+  done
 done
 
 dash=$(git ls-files -co --exclude-standard | grep -vE '^\.scrub-denylist$' | tr '\n' '\0' | xargs -0 grep -lI $'\xe2\x80\x94' 2>/dev/null || true)
@@ -30,17 +34,14 @@ if [ -n "$dash" ]; then
   warn=1; [ $strict -eq 1 ] && fail=1
 fi
 
-if [ -f schemas/qa-run-handoff.schema.json ] && [ -f examples/qa-run-handoff.example.json ]; then
-  if python3 -I -c 'import jsonschema' 2>/dev/null; then
-    python3 -I -c '
-import json, sys, jsonschema
-s = json.load(open(sys.argv[1])); d = json.load(open(sys.argv[2]))
-jsonschema.validate(d, s); print("OK    handoff example validates")
-' schemas/qa-run-handoff.schema.json examples/qa-run-handoff.example.json || fail=1
+for example in examples/*.example.json; do
+  schema="schemas/$(basename "$example" .example.json).schema.json"
+  if [ -f "$schema" ]; then
+    python3 -I scripts/validate_json.py "$schema" "$example" || fail=1
   else
-    echo "WARN  jsonschema not installed; skipped handoff validation (pip install jsonschema)"; warn=1
+    echo "FAIL  $example: no matching $schema"; fail=1
   fi
-fi
+done
 
 [ $fail -eq 0 ] && echo "check-skills: passed$([ $warn -eq 1 ] && echo ' (with warnings)')" || echo "check-skills: FAILED"
 exit $fail

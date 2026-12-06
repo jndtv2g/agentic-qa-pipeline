@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "source": {
+    "tickets": [
+      {
+        "key": "SHOP-101",
+        "url": "https://tracker.example.com/browse/SHOP-101",
+        "checklist_section": "acceptance_criteria",
+        "criteria": [
+          { "id": "AC1", "text": "A signed-in shopper can apply a valid discount code at checkout", "source": "description" },
+          { "id": "AC2", "text": "An expired code shows the message 'This code has expired'", "source": "description" }
+        ]
+      }
+    ]
+  },
+  "product": "Storefront",
+  "feature": "Discount Codes",
+  "platform": "web",
+  "test_management": { "provider": "qase", "project": "WEB", "suite_id": 42, "suite_path": "Checkout > Discount Codes > SHOP-101" },
+  "cases": [
+    {
+      "local_id": "TC-01",
+      "tm_id": 501,
+      "title": "Discount Code - Valid Code Applied",
+      "description": "A valid code reduces the order total",
+      "preconditions": ["Signed in as a shopper", "Cart has one item priced 50.00", "Code SAVE10 exists and is active"],
+      "steps": [
+        { "action": "Go to the Checkout page", "expected": "The order summary shows a total of 50.00" },
+        { "action": "Enter 'SAVE10' in the 'Discount code' field and click 'Apply'", "expected": "The total shows 45.00 and a 'SAVE10 applied' chip appears" }
+      ],
+      "type": "positive",
+      "priority": "high",
+      "tickets": ["SHOP-101"],
+      "criteria": ["AC1"],
+      "platform": "web"
+    },
+    {
+      "local_id": "TC-02",
+      "tm_id": 502,
+      "title": "Discount Code - Expired Code",
+      "description": "An expired code is rejected with the specified message",
+      "preconditions": ["Signed in as a shopper", "Cart has one item", "Code OLD5 exists and expired yesterday"],
+      "steps": [
+        { "action": "Go to the Checkout page", "expected": "The 'Discount code' field is empty" },
+        { "action": "Enter 'OLD5' and click 'Apply'", "expected": "The message 'This code has expired' shows under the field and the total is unchanged" }
+      ],
+      "type": "negative",
+      "priority": "medium",
+      "tickets": ["SHOP-101"],
+      "criteria": ["AC2"],
+      "platform": "web"
+    }
+  ],
+  "coverage": { "SHOP-101": { "AC1": ["TC-01"], "AC2": ["TC-02"] } },
+  "open_questions": []
+}

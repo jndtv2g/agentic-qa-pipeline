@@ -5,6 +5,8 @@
 
 version: 1
 
+artifacts_dir: ~/qa-runs/{slug}   # where test-cases.json, run-results.json and screenshots go
+
 # Which tool fills each role. Each value must match a file in providers/<role>/<value>.md.
 providers:
   tracker: jira              # jira | linear | clickup | azure-devops
@@ -29,7 +31,12 @@ production:
   hosts: []                 # e.g. ["app.example.com"]
   app_ids: []               # e.g. ["com.example.app"]
 
+docs:
+  product_notes: ./qa-product-notes.md   # durable product facts qa-walkthrough learns; lives in your repo
+  qa_playbook: null                      # link to your team's QA playbook, re-read each run if set
+
 test_management:
+  run_title_format: "{feature} - {env} - {platform}"
   projects:
     web: WEB                 # project code for web cases
     mobile: MOB              # project code for mobile cases
@@ -37,17 +44,27 @@ test_management:
   evidence_location: test_management  # test_management | tracker | both
 
 tracker:
-  statuses:
-    picked_up: In Testing
+  statuses:                  # use only statuses your workflow really has
+    ready_for_testing: Ready for Testing
+    picked_up: In Testing      # moved to when testing starts (on a yes)
     passed: Ready for Staging Testing
     failed: QA Failed
+  move_to_passed_requires:     # all must hold, otherwise the ticket stays in picked_up
+    - every_case_passed
+    - no_open_linked_bugs
+    - no_open_blockers
   bug:
-    title_format: "[{env}] {symptom} ({area})"
+    title_format: "[{env_tag}] {symptom} ({area})"   # env_tag: DEV, STG ...
     labels: [QA]
+    initial_status: null     # e.g. Ready for Dev; null keeps the tracker default
     assign_to: pr_author     # pr_author | unassigned | <user>
+    priority_map:            # tracker priority names for each finding kind
+      release_check_or_accessibility: Medium
+      edge_case_or_side_note: Low
   qa_comment:
     heading: "Manual QA - {checklist_section}"
     include_execution_table: true
+    include_screenshots: false   # evidence lives on test management results
   respect_other_testers: true  # never override another tester's results, comment or status move
 
 automation:

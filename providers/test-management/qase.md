@@ -30,6 +30,21 @@
 Never call an upsert with an `id` (that edits an existing case or suite) and never delete without
 listing the exact items and getting a yes.
 
+## Field mapping (test-cases.json to a Qase case)
+
+| test-cases.json | Qase field |
+|---|---|
+| `title` | `title` |
+| `description` + ticket line | `description`: the one-line description, then `test_management.case_ticket_line` per ticket on its own line, exact |
+| `preconditions` | `preconditions`: one state per line, no bullets |
+| `steps[].action` / `steps[].expected` | `steps: [{action, expected_result}]` in order (reads back as classic) |
+| `type` | `behavior`: positive 2, negative 3 (edge cases that test invalid input are negative, boundary-valid ones positive) |
+| `priority` | `priority`: high 1, medium 2, low 3 |
+| (none) | `severity`: normal 4; leave `type` and `automation` unset |
+| suite | `suite_id` of the sub-suite the user chose |
+
+Read `/v1/system_field` once if the enums might differ on your workspace.
+
 ## Identifiers and links
 - Status strings on write: `passed`, `failed`, `blocked`, `skipped`, `invalid`. Reads return
   numbers (1 passed, 2 failed, 3 blocked).
