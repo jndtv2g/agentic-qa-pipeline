@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jndtv2g/agentic-qa-pipeline/schemas/audit.schema.json",
+  "title": "Stage 3 output: automation audit of passed cases",
+  "description": "Written by qa-automation-audit from run-results.json. Read by qa-script-web and qa-script-mobile, which still re-check validity and duplicates themselves.",
+  "type": "object",
+  "required": ["version", "source_run", "generated_at", "cases", "batches"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "source_run": {
+      "type": "object",
+      "required": ["path", "tm_project", "run_id"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string" },
+        "tm_project": { "type": "string" },
+        "run_id": { "type": ["integer", "string"] }
+      }
+    },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tm_id", "title", "target", "decision", "scores", "reasons"],
+        "additionalProperties": false,
+        "properties": {
+          "tm_id": { "type": ["integer", "string"] },
+          "title": { "type": "string" },
+          "tickets": { "type": "array", "items": { "type": "string" } },
+          "target": { "enum": ["web", "mobile"] },
+          "decision": { "enum": ["automate", "defer", "reject"] },
+          "approved": { "type": "boolean", "description": "true once the user picked it at the audit gate" },
+          "scores": {
+            "type": "object",
+            "required": ["eligible", "selector_readiness", "flake_risk", "roi", "feasibility"],
+            "additionalProperties": false,
+            "properties": {
+              "eligible": { "type": "boolean" },
+              "selector_readiness": { "type": "integer", "minimum": 0, "maximum": 3, "description": "Weakest step: 3 test id, 2 role or label, 1 text, 0 css or coordinates or nothing" },
+              "flake_risk": { "enum": ["low", "medium", "high"] },
+              "roi": { "enum": ["low", "medium", "high"] },
+              "feasibility": { "enum": ["feasible", "needs_app_change", "not_automatable"] }
+            }
+          },
+          "reasons": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "blockers": { "type": "array", "items": { "type": "string" } },
+          "existing_coverage": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["where"],
+            "properties": {
+              "where": { "type": "string", "description": "file:line or branch" },
+              "state": { "enum": ["active", "skipped", "in_flight"] }
+            }
+          },
+          "selector_requests": {
+            "type": "array",
+            "description": "Test ids the developers would need to add. Drafted only; raised by the user.",
+            "items": {
+              "type": "object",
+              "required": ["step", "element", "proposed_id"],
+              "additionalProperties": false,
+              "properties": {
+                "step": { "type": "integer" },
+                "element": { "type": "string" },
+                "current_locator": { "type": "string" },
+                "proposed_id": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "batches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "target", "repo", "cases"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "target": { "enum": ["web", "mobile"] },
+          "repo": { "type": "string" },
+          "cases": { "type": "array", "minItems": 1, "items": { "type": ["integer", "string"] } },
+          "branch_suggestion": { "type": "string" },
+          "session": { "type": ["string", "null"], "description": "The session started for this batch, if any" }
+        }
+      }
+    }
+  }
+}

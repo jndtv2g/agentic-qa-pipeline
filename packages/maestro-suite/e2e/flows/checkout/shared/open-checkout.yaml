@@ -1,0 +1,22 @@
+appId: ${APP_BUNDLE_ID}
+tags:
+  - shared
+env:
+  CART_ITEM: "Demo T-Shirt"
+---
+# Clean start, then open checkout with one item in the cart.
+- stopApp
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: deny
+- tapOn:
+    id: "product-${CART_ITEM}"
+- tapOn:
+    id: "add-to-cart"
+- tapOn:
+    id: "cart-checkout"
+- extendedWaitUntil:
+    visible:
+      id: "order-total"
+    timeout: 15000

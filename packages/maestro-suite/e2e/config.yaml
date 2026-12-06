@@ -1,0 +1,4 @@
+flows:
+  - "flows/**/*.yaml"
+excludeTags:
+  - shared

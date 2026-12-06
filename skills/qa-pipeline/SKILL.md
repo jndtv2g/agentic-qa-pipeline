@@ -100,16 +100,17 @@ Only cases with status `passed` can go further. One short message: how many pass
 and anything that argues for waiting (the change isn't merged to the branch automation runs against,
 open bugs on the same tickets, cases still marked `Needs clarification`).
 
-- If `qa-automation-audit` isn't installed yet, say so, give the path to `run-results.json`, and
-  stop: the user can come back with `/qa-pipeline from automate <path>`.
-- Otherwise ask: **Audit the passed cases** / **Stop here** (resume:
-  `/qa-pipeline from automate <run-results.json>`).
+Ask: **Audit the passed cases** / **Stop here** (resume:
+`/qa-pipeline from automate <run-results.json>`). If `qa-automation-audit` isn't installed, say so
+and stop with the path to `run-results.json`.
 
 ## Stages 3 and 4: audit and scripts
 
-Load `qa-automation-audit` with `run-results.json`. It scores each passed case and asks which to
-automate (its own gate), then starts the script stage per target repo. Follow it in full; its
-approvals and the code review before merge stay.
+Load `qa-automation-audit` with `run-results.json`. It scores each passed case, asks which to
+automate (its own gate), writes `audit.json`, and on a yes starts `qa-script-web` /
+`qa-script-mobile` per target repo, usually as their own sessions so each repo's work, branch and PR
+stay separate. Follow it in full; every approval inside the script skills and the human code review
+before merge stay. Each script stage writes `script-pr.json`; collect their PR links for the finish.
 
 ## Finish
 

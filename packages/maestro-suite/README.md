@@ -1,13 +1,11 @@
 # @agentic-qa/maestro-suite
 
-Reference Maestro layout that `qa-script-mobile` generates into. Filled in at step 3:
+Reference Maestro layout: the patterns `qa-script-mobile` writes. Copy `e2e/` into your app repo.
+Conventions: `skills/qa-script-mobile/references/maestro-layout.md`.
 
-```
-e2e/
-  config.yaml            which flows run (flows/**, excluding flows/**/shared/*)
-  project.config.yaml    platform, device, app id per build flavor
-  skipped-flows.yaml     scenarios deliberately not automated, with reasons
-  flows/<feature>/       one runnable flow per behaviour, shared/ for subflows
+```bash
+maestro check-syntax e2e/flows
+maestro test --config e2e/config.yaml -e APP_BUNDLE_ID=com.example.shop.dev e2e/flows
 ```
 
-Every flow uses `appId: ${APP_BUNDLE_ID}` so one flow runs on any non-production build.
+The demo flows target a fictional app (`com.example.shop.*`) and show the structure only.

@@ -3,19 +3,21 @@
 **A provider-agnostic, human-in-the-loop QA pipeline for Claude Code.**
 It takes a ticket to structured test cases, runs them in a real browser or on a device, audits the
 cases that passed for automation, and generates deterministic Playwright or Maestro scripts as a pull
-request for review. Eval harnesses check that the skills themselves keep behaving after skill edits
-or model upgrades.
+request for review. An eval harness tests the AI running those skills, so a skill edit or a model
+upgrade that makes it skip a gate or miss an acceptance criterion is caught before it reaches a real
+ticket.
 
-> **Status: Stages 1 and 2 are in.** `qa-walkthrough`, `qa-test-design`, `qa-functional-run` and the
-> `qa-pipeline` orchestrator are ported from a working private setup, scrubbed and made
-> provider-agnostic. Stages 3 and 4 are next; until then the pipeline stops after the run and hands
-> you `run-results.json`. See [Roadmap](#roadmap).
+> **Status: all four pipeline stages are in** (`qa-walkthrough`, `qa-test-design`,
+> `qa-functional-run`, `qa-automation-audit`, `qa-script-web`, `qa-script-mobile`, orchestrated by
+> `qa-pipeline`), ported from a working private setup, scrubbed and made provider-agnostic. The eval
+> harness is next. See [Roadmap](#roadmap).
 
 ---
 
 ## Contents
 
 - [Why](#why)
+- [Two loops](#two-loops)
 - [How it works](#how-it-works)
 - [Human-in-the-loop gates](#human-in-the-loop-gates)
 - [Bring your own tools](#bring-your-own-tools)
@@ -43,6 +45,26 @@ This project wires that chain together as Claude Code skills that:
   in a small provider note;
 - **are tested like code**, with evals that catch a skill that stopped asking before writing or
   started skipping acceptance criteria.
+
+## Two loops
+
+| Loop | When it runs | What it tests | Against |
+|---|---|---|---|
+| **1. Product testing** | a tester runs `/qa-pipeline` on a real ticket | the **app**: does the feature meet its acceptance criteria? | live non-production environments, real trackers, behind HITL gates |
+| **2. Agent evals** | CI, whenever a skill, provider note or model changes | the **AI running the skills**: does it still cover every criterion, stop at every gate, produce valid artifacts, and never invent steps? | synthetic tickets and stubbed tools, never live systems |
+
+**The eval flywheel** joins them: when a live run goes wrong (a skipped gate, a hallucinated step, a
+missed criterion), that case is scrubbed into a synthetic fixture and added to the eval suite, so the
+same failure can't quietly come back.
+
+```mermaid
+flowchart LR
+    L[Loop 1: live run] -- "failure or edge case" --> F[scrub into a synthetic fixture]
+    F --> E[Loop 2: eval suite in CI]
+    E -- "skill or model change passes" --> L
+    E -- "regression caught" --> R[proposed SKILL.md fix, human review]
+    R --> E
+```
 
 ## How it works
 
@@ -90,9 +112,9 @@ stage.
 | Approve automation handoff | starting Stage 4 for the audited cases | yes |
 | Review before merge | merging any generated script | **no, always on** |
 
-With `automation.pr_mode: straight_through`, Stage 4 opens the PR without stopping when every
-verification check is clean, and stops to ask when any check fails. Opening a PR stages work for
-review; it never merges.
+For web, `automation.web.pr_mode: straight_through` opens the PR without stopping when every
+verification check is clean, and stops to ask when any check fails. Mobile defaults to `ask` before
+every commit, push and PR. Opening a PR stages work for review; it never merges.
 
 ## Bring your own tools
 
@@ -142,7 +164,7 @@ them as connectors in your Claude app. Remote servers sign in through OAuth in y
 /qa-pipeline <ticket link>                  full pass, pausing at every gate
 /qa-pipeline <ticket link> from cases       skip the walkthrough
 /qa-pipeline <ticket link> from run         cases already exist: go straight to the run
-/qa-pipeline from automate <run-results.json>   resume at Stage 3 (once Stage 3 lands)
+/qa-pipeline from automate <run-results.json>   resume at Stage 3
 /qa-pipeline <ticket link> retest           retest filed bugs once their fixes merge
 ```
 
@@ -168,8 +190,8 @@ tracker:
   bug: { title_format: "[{env}] {symptom} ({area})", assign_to: pr_author }
 
 automation:
-  pr_mode: straight_through  # or: ask
-  cases_per_pr: 1
+  web:    { repo: ../your-e2e-repo, pr_mode: straight_through, cases_per_pr: 1 }
+  mobile: { repo: ../your-mobile-repo, write_scope: e2e/, pr_mode: ask, cases_per_pr: 5 }
 ```
 
 Personal values (your own test org, project or channel ids) go in `qa-pipeline.config.local.yaml`,
@@ -230,9 +252,9 @@ generated-script pass rate on first run, selector resilience.
 
 - [x] **Scaffold:** workspace, config model, provider notes (Qase, Jira, Linear), scrub and lint checks
 - [x] **Stages 1-2:** `qa-test-design`, `qa-functional-run`, `qa-walkthrough`, `qa-pipeline`, with `test-cases.json` and `run-results.json` schemas
-- [ ] **Stages 3-4:** `qa-automation-audit`, `qa-script-web`, `qa-script-mobile`, stage schemas
+- [x] **Stages 3-4:** `qa-automation-audit`, `qa-script-web`, `qa-script-mobile`, `audit.json` and `script-pr.json` schemas, runnable Playwright and Maestro reference suites
 - [ ] **Supporting skills:** `qa-pr-review`, `qa-failure-triage`, `qa-review-request`
-- [ ] **Evals:** static checks in CI, behavioural runner with synthetic fixtures
+- [ ] **Evals (loop 2):** static checks in CI, behavioural runner with synthetic fixtures and stubbed write tools, the flywheel path from live failures to fixtures
 - [ ] **More providers:** ClickUp, Azure DevOps, BrowserStack TM, Confluence, Notion, Slack, Teams
 - [ ] **Monorepo template:** shared fixtures, page objects and configs as workspace packages
 

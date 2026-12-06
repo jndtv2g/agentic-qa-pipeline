@@ -1,0 +1,11 @@
+# Read by qa-script-mobile. No production ids here: production is refused by config.
+platforms: [ios, android]
+devices:
+  ios: iPhone 17
+  android: Pixel_8_API_35
+app_ids:            # non-production builds only
+  dev: com.example.shop.dev
+  staging: com.example.shop.staging
+test_management:
+  provider: qase
+  project: MOB

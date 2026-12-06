@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "source_run": { "path": "~/qa-runs/shop-101/run-results.json", "tm_project": "WEB", "run_id": 77 },
+  "generated_at": "2026-12-01T10:00:00Z",
+  "cases": [
+    {
+      "tm_id": 501,
+      "title": "Discount Code - Valid Code Applied",
+      "tickets": ["SHOP-101"],
+      "target": "web",
+      "decision": "automate",
+      "approved": true,
+      "scores": { "eligible": true, "selector_readiness": 2, "flake_risk": "low", "roi": "high", "feasibility": "feasible" },
+      "reasons": [
+        "Core checkout path, high priority, shared order summary code",
+        "Weakest step uses a label locator; the total has a test id",
+        "Setup (cart item, active code) can be seeded through the API"
+      ],
+      "blockers": [],
+      "existing_coverage": null,
+      "selector_requests": []
+    },
+    {
+      "tm_id": 502,
+      "title": "Discount Code - Expired Code",
+      "tickets": ["SHOP-101"],
+      "target": "web",
+      "decision": "defer",
+      "approved": false,
+      "scores": { "eligible": false, "selector_readiness": 1, "flake_risk": "low", "roi": "medium", "feasibility": "feasible" },
+      "reasons": ["Case failed in the run; SHOP-140 is open"],
+      "blockers": ["SHOP-140 open", "Error message has no test id"],
+      "existing_coverage": null,
+      "selector_requests": [
+        { "step": 2, "element": "Discount code error message", "current_locator": "text=Invalid code", "proposed_id": "discount-code-error" }
+      ]
+    }
+  ],
+  "batches": [
+    { "id": "web-1", "target": "web", "repo": "../shop-e2e", "cases": [501], "branch_suggestion": "feat/checkout-discount-code-valid", "session": null }
+  ]
+}

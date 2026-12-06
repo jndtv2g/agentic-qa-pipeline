@@ -1,0 +1,7 @@
+# Scenarios deliberately not automated. Source of truth; skipped-flows.md is rebuilt from this.
+- feature: checkout
+  ticket: SHOP-101
+  cases: [212]
+  scenario: Pay with a saved card through the payment provider sheet
+  reason: Third-party payment sheet is outside the app's accessibility tree
+  deferred: 2026-12-01

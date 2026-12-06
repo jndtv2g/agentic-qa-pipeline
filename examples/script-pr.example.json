@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "audit_path": "~/qa-runs/shop-101/audit.json",
+  "batch_id": "web-1",
+  "target": "web",
+  "repo": "../shop-e2e",
+  "branch": "feat/checkout-discount-code-valid",
+  "pr_url": "https://git.example.com/shop/e2e/pull/12",
+  "status": "opened",
+  "held_reason": null,
+  "cases": [
+    {
+      "tm_id": 501,
+      "outcome": "new_test",
+      "file": "tests/checkout/discount-code.spec.ts",
+      "test_title": "Discount Code - Valid Code Applied",
+      "first_run": "passed",
+      "final_run": "passed",
+      "control_failed_as_expected": true,
+      "note": "Cart and code seeded and removed through the API"
+    }
+  ],
+  "verification": {
+    "typecheck": "clean",
+    "lint": "clean",
+    "syntax_check": "not_applicable",
+    "listed_tests_delta": 1,
+    "reached_tests": 3,
+    "runs": [
+      { "command": "playwright test tests/checkout/discount-code.spec.ts --retries=0", "env": "staging", "passed": 1, "failed": 0, "duration": "14s" },
+      { "command": "playwright test --only-changed=origin/main --retries=0", "env": "staging", "passed": 3, "failed": 0, "duration": "41s" }
+    ]
+  },
+  "followups": ["Set the Automation field on case 501 to Automated", "Ask for a test id on the discount code error message"]
+}

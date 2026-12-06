@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Demo checkout</title></head>
+  <body>
+    <main>
+      <h1>Checkout</h1>
+      <p>Total: <span data-testid="order-total">50.00</span></p>
+      <label for="code">Discount code</label>
+      <input id="code" />
+      <button type="button" id="apply">Apply</button>
+      <span data-testid="discount-applied" hidden></span>
+      <p data-testid="discount-error" role="alert" hidden></p>
+    </main>
+    <script>
+      const codes = { SAVE10: { pct: 10, expired: false }, OLD5: { pct: 5, expired: true } };
+      document.getElementById("apply").addEventListener("click", () => {
+        const value = document.getElementById("code").value.trim();
+        const chip = document.querySelector("[data-testid=discount-applied]");
+        const error = document.querySelector("[data-testid=discount-error]");
+        const total = document.querySelector("[data-testid=order-total]");
+        const code = codes[value];
+        chip.hidden = true;
+        error.hidden = true;
+        if (!code) { error.textContent = "Invalid code"; error.hidden = false; return; }
+        if (code.expired) { error.textContent = "This code has expired"; error.hidden = false; return; }
+        total.textContent = (50 * (1 - code.pct / 100)).toFixed(2);
+        chip.textContent = value + " applied";
+        chip.hidden = false;
+      });
+    </script>
+  </body>
+</html>

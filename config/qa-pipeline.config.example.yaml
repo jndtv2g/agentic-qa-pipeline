@@ -70,13 +70,15 @@ tracker:
 automation:
   web:
     repo: ../your-e2e-repo     # where qa-script-web writes (path or git URL)
-    package: packages/playwright-suite
+    pr_mode: straight_through  # straight_through (open the PR when every check is clean) | ask
+    cases_per_pr: 1
+    full_regression_threshold: 50   # tests reached by a change above which a full run is required
   mobile:
     repo: ../your-mobile-repo
     write_scope: e2e/          # qa-script-mobile may only write inside this folder
-  pr_mode: straight_through    # straight_through (open the PR when every check is clean) | ask
-  cases_per_pr: 1
-  commit_attribution: false    # add AI co-author trailers and footers to commits and PRs
+    pr_mode: ask               # ask before every commit, push and PR
+    cases_per_pr: 5
+  commit_attribution: false    # AI co-author trailers and PR footers in YOUR repos
 
 style:
   no_em_dashes: true

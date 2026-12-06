@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jndtv2g/agentic-qa-pipeline/schemas/script-pr.schema.json",
+  "title": "Stage 4 output: generated scripts and their PR",
+  "description": "Written by qa-script-web or qa-script-mobile per batch. Read by retest mode, by qa-pr-review, and by the evals (first-run pass rate).",
+  "type": "object",
+  "required": ["version", "audit_path", "batch_id", "target", "repo", "status", "cases", "verification"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "audit_path": { "type": "string" },
+    "batch_id": { "type": "string" },
+    "target": { "enum": ["web", "mobile"] },
+    "repo": { "type": "string" },
+    "branch": { "type": "string" },
+    "pr_url": { "type": ["string", "null"] },
+    "status": { "enum": ["opened", "held", "stopped"], "description": "held: drafts ready, waiting for the user; stopped: a check failed or the case was not valid" },
+    "held_reason": { "type": ["string", "null"] },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tm_id", "outcome"],
+        "additionalProperties": false,
+        "properties": {
+          "tm_id": { "type": ["integer", "string"] },
+          "outcome": { "enum": ["new_test", "updated_test", "fixed_test", "already_covered", "case_needs_fixing", "blocked"] },
+          "file": { "type": "string" },
+          "test_title": { "type": "string" },
+          "first_run": { "enum": ["passed", "failed", "not_run"] },
+          "final_run": { "enum": ["passed", "failed", "not_run"] },
+          "control_failed_as_expected": { "type": ["boolean", "null"], "description": "A deliberately broken expectation made the test fail, then the file was restored" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "typecheck": { "enum": ["clean", "errors", "not_applicable"] },
+        "lint": { "enum": ["clean", "errors", "not_applicable"] },
+        "syntax_check": { "enum": ["clean", "errors", "not_applicable"] },
+        "listed_tests_delta": { "type": ["integer", "null"] },
+        "reached_tests": { "type": ["integer", "null"] },
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["command", "env", "passed", "failed"],
+            "additionalProperties": false,
+            "properties": {
+              "command": { "type": "string" },
+              "env": { "type": "string" },
+              "platform": { "type": "string" },
+              "passed": { "type": "integer", "minimum": 0 },
+              "failed": { "type": "integer", "minimum": 0 },
+              "duration": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "followups": {
+      "type": "array",
+      "description": "Changes for the user to make elsewhere: case fixes, automation field, test id requests",
+      "items": { "type": "string" }
+    }
+  }
+}

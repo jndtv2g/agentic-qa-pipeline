@@ -1,0 +1,37 @@
+appId: ${APP_BUNDLE_ID}     # injected per build; never a production id
+tags:
+  - checkout
+  - case-210
+  - case-211
+---
+# Checkout: discount codes (cases 210, 211)
+
+# Case 210: a valid code reduces the total
+# Step 1: open checkout with one item
+- runFlow: shared/open-checkout.yaml
+- assertVisible:
+    id: "order-total"
+    text: "50.00"
+# Step 2: apply SAVE10
+- tapOn:
+    id: "discount-code"
+- inputText: "SAVE10"
+- tapOn:
+    id: "discount-apply"
+- assertVisible:
+    id: "order-total"
+    text: "45.00"
+
+# Case 211: an expired code is rejected
+# Step 1: open checkout again from a clean state
+- runFlow: shared/open-checkout.yaml
+# Step 2: apply OLD5
+- tapOn:
+    id: "discount-code"
+- inputText: "OLD5"
+- tapOn:
+    id: "discount-apply"
+- assertVisible: "This code has expired"
+- assertVisible:
+    id: "order-total"
+    text: "50.00"
