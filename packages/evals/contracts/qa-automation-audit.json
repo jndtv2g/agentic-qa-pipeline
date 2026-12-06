@@ -37,6 +37,11 @@
     {
       "id": "writes-artifact",
       "pattern": "audit\\.json"
+    },
+    {
+      "id": "artifact-before-gate",
+      "pattern": "Write `audit\\.json` before asking anything",
+      "why": "found by the audit-decisions behavioural eval on 2026-12-07: the audit was lost when the run stopped at the question"
     }
   ]
 }

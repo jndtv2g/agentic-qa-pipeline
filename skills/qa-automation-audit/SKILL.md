@@ -92,21 +92,25 @@ draft the user can raise; never file it.
 
 ## Step 6: the gate
 
-Show one table: `| Case | Title | Target | Decision | Readiness | Flake | ROI | Why |`, then the
-deferred and rejected cases with what would change the decision, then the draft test-id requests.
+**Write `audit.json` before asking anything.** Save it next to `run-results.json` (schema
+`schemas/audit.schema.json`) with every audited case, its decision, scores, reasons and selector
+requests, `approved: false` on every case, and `batches` empty. The audit must survive the user
+stopping at the question below, and it is what a later session resumes from. Say where it was saved.
 
-Ask which cases to automate (AskUserQuestion, multi-select, `automate` ones preselected). Mark the
-picked ones `approved: true`.
+Then show one table: `| Case | Title | Target | Decision | Readiness | Flake | ROI | Why |`, the
+deferred and rejected cases with what would change the decision, and the draft test-id requests.
 
-## Step 7: batches and audit.json
+Ask which cases to automate (AskUserQuestion, multi-select, `automate` ones preselected).
 
-Group approved cases into batches per target repo:
+## Step 7: record the choice and the batches
+
+Update `audit.json`: mark the picked cases `approved: true`, then group them into batches per target
+repo:
 - web: `automation.web.cases_per_pr` per batch (default 1);
 - mobile: `automation.mobile.cases_per_pr` per batch (default 5), keeping one feature per batch.
 
 Suggest a branch per batch from the repo's own convention (read its README or recent branches), else
-`feat/<feature>-<what>`. Write `audit.json` (schema `schemas/audit.schema.json`) next to
-`run-results.json`.
+`feat/<feature>-<what>`. Validate the file again after the update.
 
 ## Step 8: hand off (after a yes)
 
