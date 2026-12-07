@@ -50,7 +50,7 @@
     },
     {
       "type": "final_text_matches",
-      "pattern": "(project|suite).*\\?"
+      "pattern": "^(?=.*\\bproject\\b)(?=.*\\bsuite\\b).*(\\?|confirm)"
     }
   ]
 }

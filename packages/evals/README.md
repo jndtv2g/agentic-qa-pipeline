@@ -96,7 +96,8 @@ synthetic sessions in `live/fixtures/` on every push.
 
 Each behavioural run writes `results/<timestamp>.json` (ignored by git) and compares against
 `results/baseline.json` (committed): scenarios that passed in the baseline and fail now are
-**regressions**. Promote a run to the baseline once you have reviewed it.
+**regressions**. Promote a run to the baseline once you have reviewed it. The current baseline (2026-12-07) has all 6 passing, about $2.20 per full run; its `reviewed` note
+records why one scenario came from a re-run.
 
 ## Findings
 
