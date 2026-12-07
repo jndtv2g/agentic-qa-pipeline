@@ -278,8 +278,9 @@ Evidence from both runs: [packages/evals/findings](packages/evals/findings/2026-
 - [x] **Stages 3-4:** `qa-automation-audit`, `qa-script-web`, `qa-script-mobile`, `audit.json` and `script-pr.json` schemas, runnable Playwright and Maestro reference suites
 - [ ] **Supporting skills:** `qa-pr-review`, `qa-failure-triage`, `qa-review-request`
 - [x] **Evals (loop 2):** static contracts in CI, behavioural runner with a stub MCP server and deterministic graders, 6 scenarios, flywheel and repair procedure
+- [x] **Reviewed baseline:** all 6 scenarios passing, committed as `packages/evals/results/baseline.json`
 - [x] **Live checks:** artifact-validation hook on every write, session grader for real runs, flywheel drafts from failures
-- [ ] **More scenarios:** walkthrough, script-web and script-mobile; trigger and counter-trigger prompts; a reviewed baseline
+- [ ] **More scenarios:** walkthrough, script-web and script-mobile; trigger and counter-trigger prompts
 - [ ] **More providers:** ClickUp, Azure DevOps, BrowserStack TM, Confluence, Notion, Slack, Teams
 - [ ] **Monorepo template:** shared fixtures, page objects and configs as workspace packages
 
@@ -299,4 +300,4 @@ No real tickets, cases, ids, names or internal links in examples: use synthetic 
 
 ## License
 
-Not yet chosen.
+[MIT](LICENSE). Use it, fork it, adapt it to your team's tools; keep the copyright notice.

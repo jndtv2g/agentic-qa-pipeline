@@ -6,5 +6,6 @@
     "static": "python3 -I run_evals.py --static",
     "behavioural": "python3 -I run_evals.py --behavioural",
     "grade": "python3 -I grade_session.py --latest"
-  }
+  },
+  "license": "MIT"
 }

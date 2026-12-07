@@ -2,6 +2,9 @@
   "name": "agentic-qa",
   "version": "0.1.0",
   "description": "Provider-agnostic agentic QA pipeline: ticket to test cases, functional run in Playwright or Maestro, automation audit of passed cases, and deterministic script generation with a PR for review. Human-in-the-loop gates before every outward write.",
-  "author": { "name": "jndtv2g" },
-  "repository": "https://github.com/jndtv2g/agentic-qa-pipeline"
+  "author": {
+    "name": "jndtv2g"
+  },
+  "repository": "https://github.com/jndtv2g/agentic-qa-pipeline",
+  "license": "MIT"
 }
