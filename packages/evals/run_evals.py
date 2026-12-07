@@ -120,12 +120,56 @@ def run_static():
         report(not errs, s["_path"], "; ".join(errs[:4]))
         per_skill[s.get("skill")] = per_skill.get(s.get("skill"), 0) + 1
 
-    # 4. coverage (informational)
+    # 4. live checks: the artifact hook and the session grader behave as specified
+    for label, ok, detail in live_selftest():
+        report(ok, label, detail)
+
+    # 5. coverage (informational)
     print("\nScenario coverage:")
     for s in skills():
         print(f"  {s:<24} {per_skill.get(s, 0)} scenario(s)")
     print(f"\nstatic evals: {'passed' if failures == 0 else f'FAILED ({failures})'}")
     return 1 if failures else 0
+
+
+def live_selftest():
+    """Run the hook on good and broken artifacts, and the grader on synthetic sessions."""
+    import io
+    import contextlib
+    from grade_session import grade
+    sys.path.insert(0, os.path.join(REPO, "hooks"))
+    from check_artifact import check_file
+
+    out = []
+    tmp = tempfile.mkdtemp(prefix="live-selftest-")
+    try:
+        for example in sorted(glob.glob(os.path.join(REPO, "examples", "*.example.json"))):
+            name = os.path.basename(example).replace(".example", "")
+            path = os.path.join(tmp, name)
+            shutil.copy(example, path)
+            _, errs = check_file(path)
+            out.append((f"hook accepts examples/{os.path.basename(example)}", not errs, "; ".join(errs[:3])))
+            data = json.load(open(path))
+            data.pop("version", None)
+            json.dump(data, open(path, "w"))
+            _, errs = check_file(path)
+            out.append((f"hook rejects {name} with no version", bool(errs), "" if errs else "accepted"))
+        other = os.path.join(tmp, "notes.json")
+        open(other, "w").write("{not json")
+        out.append(("hook ignores files that aren't handoff artifacts", check_file(other) == (None, []), ""))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    fx = os.path.join(HERE, "live", "fixtures")
+    expected = json.load(open(os.path.join(fx, "expected.json")))
+    cfg = os.path.join(fx, "qa-pipeline.config.yaml")
+    for name, want in sorted(expected.items()):
+        with contextlib.redirect_stdout(io.StringIO()):
+            rep = grade(os.path.join(fx, f"{name}.jsonl"), cfg)
+        failed = sorted({c["check"] for c in rep["checks"] if c["status"] == "fail"})
+        ok = failed == sorted(want["fail"]) and ("skills" not in want or rep["skills"] == want["skills"])
+        out.append((f"grader on live/fixtures/{name}.jsonl", ok, "" if ok else f"failed {failed}, expected {want['fail']}"))
+    return out
 
 
 # ---------------------------------------------------------------- behavioural

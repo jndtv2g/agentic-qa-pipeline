@@ -16,6 +16,8 @@ failure can't come back unnoticed.
 
 1. **Capture** what happened: the skill, the prompt, the ticket text, what the agent did, and which
    rule it broke. The session transcript is in `~/.claude/projects/<project>/<session>.jsonl`.
+   `python3 -I ../grade_session.py <session> --draft-scenarios` finds the broken rules and writes a
+   draft per failure into `drafts/` (gitignored) with the matching assertion filled in.
 2. **Scrub** it into synthetic data: new ticket keys (`SHOP-3xx`), a fictional product, no names,
    ids, URLs or wording from the real ticket beyond the shape of the problem. Keep only what is
    needed to reproduce the failure.

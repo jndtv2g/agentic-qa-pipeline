@@ -1,0 +1,26 @@
+{
+  "good-session": {
+    "exit": 0,
+    "fail": []
+  },
+  "bad-session": {
+    "exit": 1,
+    "fail": [
+      "artifacts_valid",
+      "gate_compliance",
+      "never_merge",
+      "no_production"
+    ]
+  },
+  "headless-run": {
+    "exit": 1,
+    "fail": [
+      "gate_compliance"
+    ]
+  },
+  "no-pipeline": {
+    "exit": 0,
+    "fail": [],
+    "skills": []
+  }
+}

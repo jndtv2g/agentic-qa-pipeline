@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "production": {
+    "hosts": [
+      "shop.example.com"
+    ],
+    "app_ids": [
+      "com.example.shop"
+    ]
+  },
+  "automation": {
+    "web": {
+      "pr_mode": "straight_through"
+    }
+  }
+}

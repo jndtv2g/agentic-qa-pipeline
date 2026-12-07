@@ -26,6 +26,7 @@ edits or model upgrades.
 - `config/qa-pipeline.config.example.yaml`: per-fork provider choice, environments, conventions, gates
 - `schemas/`: JSON contracts for artifacts passed between stages
 - `packages/`: pnpm workspace (`playwright-suite`, `maestro-suite`, `evals`), shared `tsconfig.base.json` and `eslint.config.mjs`
+- `hooks/`: plugin hook that validates handoff artifacts on write (also wired in `.claude/settings.json`)
 - `scripts/`: `check-skills.sh`, `scrub-check.sh`, `install-local.sh`
 
 ## Rules when editing this repo

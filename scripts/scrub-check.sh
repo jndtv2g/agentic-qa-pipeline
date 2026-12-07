@@ -42,6 +42,9 @@ if [ -n "$files" ]; then
   out=$(echo "$files" | tr '\n' '\0' | xargs -0 grep -nIiE "$regex" 2>/dev/null | grep -viE "$allow" || true)
   [ -n "$out" ] && { echo "$out" | sed 's/^/FAIL  /'; hits=1; }
 fi
+# Binary build output is skipped by the text scan above but can embed local paths (Python caches do).
+junk=$(git ls-files -co --exclude-standard | grep -E '(^|/)__pycache__/|\.py[co]$|(^|/)\.DS_Store$' || true)
+[ -n "$junk" ] && { echo "$junk" | sed 's/^/FAIL  build output, may embed local paths: /'; hits=1; }
 if [ $history -eq 1 ] && git rev-parse -q --verify HEAD >/dev/null; then
   out=$(git log -p --all --format='commit %h' -- . ':!.scrub-allow' ':!scripts/scrub-check.sh' ':(glob,exclude)**/pnpm-lock.yaml' ':(glob,exclude)**/package-lock.json' ':(glob,exclude)**/yarn.lock' \
         | grep -E '^(commit |\+)' | grep -iE "^commit |$regex" | grep -viE "$allow" \

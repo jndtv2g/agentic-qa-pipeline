@@ -10,7 +10,8 @@ ticket.
 > **Status: both loops are in.** All four pipeline stages (`qa-walkthrough`, `qa-test-design`,
 > `qa-functional-run`, `qa-automation-audit`, `qa-script-web`, `qa-script-mobile`, orchestrated by
 > `qa-pipeline`) and the eval harness (static contracts in CI, behavioural scenarios against a stub
-> MCP server). See [Roadmap](#roadmap).
+> MCP server), plus live checks on real sessions (an artifact-validation hook and a session grader).
+> See [Roadmap](#roadmap).
 
 ---
 
@@ -155,6 +156,10 @@ cp config/qa-pipeline.config.example.yaml qa-pipeline.config.yaml
 ./scripts/install-local.sh                                   # symlink the skills into ~/.claude/skills
 ```
 
+Loading the repo as a plugin (`claude --plugin-dir <path to this repo>`) also brings the
+artifact-validation hook (`hooks/hooks.json`). With the symlinked personal skills instead,
+`install-local.sh` prints the hook snippet to add to your own settings.
+
 Add the MCP snippets for your providers from `config/mcp/` to your project's `.mcp.json`, or connect
 them as connectors in your Claude app. Remote servers sign in through OAuth in your browser.
 
@@ -204,6 +209,7 @@ which is gitignored and overrides the shared file.
 .claude/skills -> ../skills  so the skills load when developing inside this repo
 .github/workflows/ci.yml     typecheck, lint, skill lint, scrub, static evals, reference suite; behavioural evals by hand
 .mcp.json                    runners only (Playwright MCP, Maestro MCP)
+hooks/                       plugin hook: validates every handoff artifact the moment it is written
 skills/                      one folder per skill: SKILL.md, references/, scripts/
 providers/<role>/<name>.md   provider notes: discover, read, write, links, quirks, fallback
 config/                      pipeline config example and opt-in provider MCP snippets
@@ -211,7 +217,7 @@ schemas/                     JSON contracts for artifacts passed between stages
 packages/
   playwright-suite/          reference suite: fixtures, page objects, timeout tiers
   maestro-suite/             reference e2e/ layout: flows per feature, shared subflows
-  evals/                     eval harness: contracts, scenarios, stub MCP server, graders, flywheel
+  evals/                     eval harness: contracts, scenarios, stub MCP server, graders, session grader, flywheel
 shared/                      setup every skill runs first, and the hard safety rules
 examples/                    synthetic artifacts, validated against schemas/ in CI
 scripts/
@@ -246,7 +252,17 @@ These are hard-coded in every skill and cannot be turned off in config:
   violation. Graders check criteria coverage, step pairing, `Needs clarification` instead of invented
   text, audit decisions, style rules and artifact schemas. Results are compared with a committed
   baseline to flag regressions.
-- **Flywheel and repair:** live failures are scrubbed into new scenarios; a failing eval leads to a
+- **Live checks (every real run):** the evals guard changes; these guard real use.
+  - A **hook** (`hooks/check_artifact.py`) validates `test-cases.json`, `run-results.json`,
+    `audit.json` and `script-pr.json` against their schemas the moment the agent saves one. An
+    invalid file goes straight back to the agent with the errors, before the next stage reads it.
+    It runs in well under a second and calls no model.
+  - A **session grader** (`packages/evals/grade_session.py`) reads a finished session and applies
+    the eval rules to what really happened: artifacts valid, every criterion covered, every outward
+    write after the user answered (inside the same stage), nothing merged, no production host
+    reached. A few seconds per session, deterministic.
+- **Flywheel and repair:** a failed live check can write a draft scenario
+  (`grade_session.py --draft-scenarios`) to scrub into a permanent eval; a failing eval leads to a
   minimal proposed `SKILL.md` fix that a human reviews.
 
 **First real finding.** The first full behavioural run caught `qa-automation-audit` saving
@@ -262,6 +278,7 @@ Evidence from both runs: [packages/evals/findings](packages/evals/findings/2026-
 - [x] **Stages 3-4:** `qa-automation-audit`, `qa-script-web`, `qa-script-mobile`, `audit.json` and `script-pr.json` schemas, runnable Playwright and Maestro reference suites
 - [ ] **Supporting skills:** `qa-pr-review`, `qa-failure-triage`, `qa-review-request`
 - [x] **Evals (loop 2):** static contracts in CI, behavioural runner with a stub MCP server and deterministic graders, 6 scenarios, flywheel and repair procedure
+- [x] **Live checks:** artifact-validation hook on every write, session grader for real runs, flywheel drafts from failures
 - [ ] **More scenarios:** walkthrough, script-web and script-mobile; trigger and counter-trigger prompts; a reviewed baseline
 - [ ] **More providers:** ClickUp, Azure DevOps, BrowserStack TM, Confluence, Notion, Slack, Teams
 - [ ] **Monorepo template:** shared fixtures, page objects and configs as workspace packages

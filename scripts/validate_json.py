@@ -57,6 +57,18 @@ def check(value, schema, path, errors):
                 check(sub, extra, f"{path}.{key}", errors)
 
 
+def validate(data, schema):
+    """Return a list of error strings (empty when valid). Prefers the jsonschema package."""
+    try:
+        import jsonschema  # type: ignore
+    except ImportError:
+        errs = []
+        check(data, schema, "$", errs)
+        return errs
+    return [f"{'/'.join(map(str, e.path)) or '$'}: {e.message}"
+            for e in jsonschema.Draft202012Validator(schema).iter_errors(data)]
+
+
 def main(argv):
     if len(argv) < 3:
         print(__doc__)
@@ -65,13 +77,7 @@ def main(argv):
     failed = False
     for data_path in argv[2:]:
         data = json.load(open(data_path))
-        try:
-            import jsonschema  # type: ignore
-            errs = [f"{'/'.join(map(str, e.path)) or '$'}: {e.message}"
-                    for e in jsonschema.Draft202012Validator(schema).iter_errors(data)]
-        except ImportError:
-            errs = []
-            check(data, schema, "$", errs)
+        errs = validate(data, schema)
         if errs:
             failed = True
             for e in errs:
